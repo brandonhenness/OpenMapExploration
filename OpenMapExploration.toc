@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: OpenMap Exploration
+## Notes: Hide OpenMap's exploration markers and hover unexplored areas for their tooltips.
+## Author: Brandon Henness
+## Version: 0.1.0-alpha.2
+## Dependencies: OpenMap
+## SavedVariables: OpenMapExplorationDB
+## X-License: GPL-3.0-only
+## X-Curse-Project-ID: 1868632
+## X-Website: https://www.curseforge.com/wow/addons/openmap-exploration
+
+OpenMapAdapter.lua
+OpenMapMenu.lua
+Core.lua
