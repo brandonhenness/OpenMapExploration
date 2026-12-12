@@ -9,6 +9,8 @@
 
 The runtime behavior is unchanged from the approved alpha.2 build. Stable publication was explicitly requested; the broader manual combat, performance and compatibility matrix remains pending.
 
+Published [v0.1.0 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0) and uploaded the exact same ZIP automatically to CurseForge as stable **Release file 10234952** for Forever **1.60.1**. CurseForge currently reports **Under Review**; the new project awaits moderator approval. The GitHub and CurseForge CDN archives were downloaded and verified byte-identical.
+
 ## 0.1.0-alpha.2 — submitted for review, 2026-12-11
 
 - Place **Hide exploration markers** directly below **Show places to explore** in OpenMap's existing **Unexplored areas** section.

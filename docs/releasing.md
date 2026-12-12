@@ -1,38 +1,54 @@
 # Releases
 
-Publishing is disabled by default. After a limited in-game check of the addon and
-revised settings placement, the user authorized the initial CurseForge publication
-on **2026-12-11**. **0.1.0-alpha.2** was submitted once on the **Alpha** channel as file **10233238**
-and is **Under Review**;
-the broader manual test matrix remains pending. Leave `RELEASE_ENABLED` and
-`CF_PUBLISH_ENABLED` unset until the corresponding service configuration is ready.
-Automatic publication after approval was selected. The upload is confirmed, but
-moderator approval and the public project/file listing have not been confirmed.
+Stable **0.1.0** is [published on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0).
+The automatic distribution workflow uploaded the same validated Forever ZIP to
+CurseForge as **Release file 10234952**, currently **Under Review**. The new
+CurseForge project still awaits moderator approval before its public listing.
+The broader manual client test matrix remains pending.
 
-## Current project setup
+## Current distribution and configuration
 
-The new **OpenMap Exploration** CurseForge project was created on **2026-12-11**
-using the signed-in author portal:
+- Source repository: [brandonhenness/OpenMapExploration](https://github.com/brandonhenness/OpenMapExploration).
+- Stable tag: **v0.1.0**, exact source `742964f9dbfaffb9dc84a491728e5612603dc757`.
+- GitHub Release **479065223** is published with `draft=false` and `prerelease=false`.
+- CurseForge project: **1868632**, slug **`openmap-exploration`**; [project URL](https://www.curseforge.com/wow/addons/openmap-exploration).
+- Stable [author file receipt](https://authors.curseforge.com/#/projects/1868632/files/10234952): **10234952**, channel **Release**, **1.60.1**, **Under Review**.
+- Portal timestamp: **Dec 11, 2026, 6:17 PM America/Los_Angeles** (approximately `2026-12-12T02:17Z`, minute precision).
+- The file edit view confirmed the stable release notes, game version and required **OpenMap** dependency (project **1735937**).
+- The project has exactly **two files**: the initial Alpha **10233238** and the stable Release **10234952**.
+- Original project logo: `branding/curseforge-icon.png`.
 
-- Project ID: **1868632**; slug: **`openmap-exploration`**.
-- [Public project URL](https://www.curseforge.com/wow/addons/openmap-exploration)
-  and [owner preview](https://www.curseforge.com/wow/addons/openmap-exploration/preview).
-- [Author file management](https://authors.curseforge.com/#/projects/1868632/files).
-- Original logo: `branding/curseforge-icon.png`, uploaded and its full crop inspected.
-- Default required dependency: **OpenMap**, project **1735937**, configured and saved in the portal.
-- Upload target checked in the live form: **WoW Forever > 1.60.1**. API numeric version IDs remain unverified.
-- Final project-stamped ZIP: **21,031 bytes**, SHA-256 `1a7aa74348ef7944a369e00ec6dbe0de9850a0cd11b5d1f20def9d01681dccc5`.
-- First file upload: **confirmed**, file **10233238**, status **Under Review**.
-- [Author file receipt](https://authors.curseforge.com/#/projects/1868632/files/10233238).
-- Portal timestamp: **Dec 11, 2026, 5:22 PM America/Los_Angeles** (approximately `2026-12-12T01:22Z`, minute precision).
-- The final file list contained exactly **one file**. The file edit view confirmed its changelog, **1.60.1** game version, and required **OpenMap** dependency.
-- Automatic publication after moderator approval was selected. The portal-provided CDN URL was downloaded successfully (HTTP 200): **21,031 bytes**, byte-identical to the submitted ZIP with SHA-256 `1a7aa74348ef7944a369e00ec6dbe0de9850a0cd11b5d1f20def9d01681dccc5`. The public project/file listing remains unconfirmed.
+The **21,026-byte** stable ZIP has SHA-256
+`087dc5cad41d126f92751fe4384f7490283c300a5960da0329d90a222da64141`.
+GitHub ZIP/checksum and the CurseForge CDN download were verified byte-identical
+to the local archive, and all five members match the tagged source. The stable
+[release ledger](releases/0.1.0.json) records the immutable identity and receipt.
+The earlier [Alpha ledger](releases/0.1.0-alpha.2.json) is a separate historical upload.
 
-No GitHub repository or remote is connected, and no GitHub Actions publication
-variables or secrets have been configured. `CF_PROJECT_ID` should be **1868632**
-when that automation is configured. The live portal selection for Forever
-**1.60.1** has been checked. Its API numeric mapping is still unverified and must
-be confirmed before API-based automated uploads. The confirmed upload and CDN verification do not establish moderator approval or a public project/file listing. The initial release ledger is [0.1.0-alpha.2.json](releases/0.1.0-alpha.2.json).
+Repository configuration is now enabled:
+
+| Configuration | Verified value |
+| --- | --- |
+| Secret `CF_API_TOKEN` | Present; token value not recorded |
+| Variable `CF_PROJECT_ID` | `1868632` |
+| Variable `CF_GAME_VERSION_ID` | `17053` |
+| Variable `CF_PUBLISH_ENABLED` | `true` |
+| Variable `RELEASE_ENABLED` | `true` |
+
+Authenticated [discovery preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918019271)
+and [approved-ID preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918125096)
+both passed. They verified **1.60.1**, game-version ID **17053**, and Forever
+game-version type **88568**. The token is stored only as a repository secret.
+
+[Branch CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914546841)
+and [tag validation](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914549798)
+passed; the initial tag publication job was intentionally skipped while its gate
+was false. After configuration, the
+[release-published workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918206258)
+completed both validation and publication successfully. Its public
+[CurseForge receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.1.0/curseforge-upload-receipt.json)
+confirms file **10234952**. Upload acceptance and CDN availability do not establish
+CurseForge moderation approval or public project visibility.
 
 ## Inspected reference
 
@@ -108,70 +124,47 @@ Only the publication job has `contents: write`. Other jobs have read permission.
 Per-tag concurrency is serialized with cancellation disabled. No credentials are
 stored in source, included in the ZIP or passed as command arguments.
 
-## First-release setup
+## Maintaining configuration and releasing the next version
 
-1. Create a GitHub repository for **OpenMap Exploration**, preferably named
-   `OpenMapExploration`. Push this reviewed source to it; verify the existing
-   `origin` URL before adding or replacing a remote. Ordinary pushes run CI.
-   Configure branch and tag protections for maintainers as appropriate. Actions
-   must be allowed to create GitHub Releases using `GITHUB_TOKEN`.
-2. The CurseForge project is already created: **1868632**, slug
-   **`openmap-exploration`**. Use its [author page](https://authors.curseforge.com/#/projects/1868632/files)
-   rather than creating a duplicate. It has its own project name and original
-   logo. Keep its supported Forever flavor and GPL-3.0 license. Set
-   `X-Curse-Project-ID` in the TOC to **1868632** for client recognition.
-3. Set Actions repository variable `CF_PROJECT_ID` to **1868632** once the
-   GitHub repository exists.
-   This is different from both a game-version ID and an uploaded-file ID.
-4. Generate a scoped upload token on the
-   [CurseForge API token page](https://authors.curseforge.com/account/api-tokens)
-   and add it as Actions repository secret `CF_API_TOKEN`. Never commit the token.
-5. Verify the current client with `select(4, GetBuildInfo())`; this source targets
-   interface `16001` / Forever `1.60.1`. Run the **CurseForge preflight** workflow.
-   It reads the authenticated live version list without uploading anything and
-   prints the unique matching version. The reference previously verified
-   game-version ID `17053` and type `88568`; **this project's implementation session
-   did not independently authenticate that mapping**. Set `CF_GAME_VERSION_ID`
-   only after preflight confirms it. Run preflight again after setting the variable
-   to verify the approved ID. Every upload rechecks exact type, name and ID.
-6. Declare OpenMap as a Required Dependency in the CurseForge project. The upload
-   API uses the verified relationship slug `openmap`, corresponding to
-   [OpenMap project 1735937](https://www.curseforge.com/wow/addons/openmap).
-   `.pkgmeta` and the strict upload metadata already use that slug. OpenMap's ID
-   must never be used as this companion's upload target.
-7. Complete and record the available [in-game checks](testing.md), review release
-   notes, and authorize a release. Set repository variable `RELEASE_ENABLED=true`
-   to allow GitHub publication. Set `CF_PUBLISH_ENABLED=true` only after all
-   CurseForge configuration is present. Missing CurseForge credentials or an
-   incorrect mapping fail before creating the GitHub draft. Leaving only the
-   CurseForge gate unset allows GitHub-only releases; leaving the release gate
-   unset builds tagged artifacts for review without publishing.
-8. For the authorized stable **0.1.0** release, update `CHANGELOG.md`, disclose the
-   actual extent of client verification, run the checks below, commit the reviewed
-   changes and deliberately tag that commit:
+The GitHub repository and CurseForge project already exist. Do not create a
+duplicate project or reuse another addon's project ID. Keep the dedicated
+CurseForge upload token in the repository's `CF_API_TOKEN` secret; never commit,
+print or paste the token into release notes. The
+[CurseForge API token page](https://authors.curseforge.com/account/api-tokens)
+provides token creation and rotation.
 
-   ```powershell
-   python tools/package.py
-   lua5.1 tests/run.lua
-   python -m unittest discover -s tests -p 'test_*.py' -v
-   python tools/package.py --version v0.1.0 --output dist/OpenMapExploration-v0.1.0-forever.zip
-   git tag -a v0.1.0 -m 'OpenMap Exploration 0.1.0'
-   git push origin v0.1.0
-   ```
+If the supported client changes, verify `select(4, GetBuildInfo())`, audit the
+OpenMap integration, and run the read-only **CurseForge preflight** workflow.
+Approve `CF_GAME_VERSION_ID` only after the exact live type/name/ID mapping is
+confirmed. Each upload rechecks that mapping. Keep OpenMap's required dependency
+in both `.pkgmeta` and upload metadata.
 
-   Lua executable names vary locally. CI compiles the runtime and every Lua test
-   with `luac5.1 -p`. Tooling requires Python 3.10 or newer; CI uses Python 3.14.
-   A stable channel does not imply that outstanding manual checks were completed;
-   keep their status accurate in the testing notes and release description.
-9. Inspect Actions, the GitHub ZIP and checksum, and the CurseForge receipt's
-   numeric file ID. Confirm Forever version, channel and Required Dependency
-   in the author portal. API acceptance does not establish moderation approval
-   or public availability. Download both platform ZIPs, compare SHA-256 to the
-   published sidecar, and smoke-test the published archive in the client.
+For a later release, choose an unused semantic version, update its manifest and
+changelog, record the actual extent of client testing, validate, commit, then tag
+that exact reviewed source. For example, when preparing **0.1.1**:
 
-For a local read-only version check with the token already in the process
-environment, run `python tools/publish.py --list-versions`. Never paste the token
-into a command, tracked file, issue or workflow log.
+```powershell
+python tools/package.py
+lua5.1 tests/run.lua
+python -m unittest discover -s tests -p 'test_*.py' -v
+python tools/package.py --version v0.1.1 --output dist/OpenMapExploration-v0.1.1-forever.zip
+git tag -a v0.1.1 -m 'OpenMap Exploration 0.1.1'
+git push origin v0.1.1
+```
+
+Published **v0.1.0** is immutable: do not retag it or overwrite its distributed ZIP. Do not move any existing tag or replace an already distributed ZIP. Lua executable
+names vary locally; CI uses Lua 5.1, compiles all runtime/test Lua files, and runs
+Python 3.14. Tooling supports Python 3.10 or newer. An accepted stable channel does
+not imply completion of outstanding combat, performance or compatibility checks.
+
+Inspect Actions, the immutable GitHub ZIP/checksum and confirmed CurseForge file
+ID. Confirm channel, Forever mapping and dependency in the author portal, then
+compare the downloaded platform archives. Record moderation/public visibility
+separately from API acceptance and archive integrity.
+
+For a read-only local version check with the token already in the process
+environment, run `python tools/publish.py --list-versions`. Never pass its value
+in a command argument or tracked file.
 
 ## Publishing a release through GitHub
 
@@ -179,7 +172,7 @@ After the repository gates and CurseForge secret/version mapping are configured,
 each newly published GitHub Release distributes automatically. Create its draft
 against the intended version tag, attach the validated versioned Forever ZIP and
 its generated SHA-256 sidecar, write the release notes, and set the prerelease
-flag consistently with the tag before publishing. For `v0.1.0`, leave prerelease
+flag consistently with the tag before publishing. For a stable next version such as `v0.1.1`, leave prerelease
 unchecked. If creating a new tag also starts tag automation, both workflows
 serialize on the tag and the shared receipt prevents duplicate uploads.
 

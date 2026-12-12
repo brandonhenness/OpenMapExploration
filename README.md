@@ -4,7 +4,7 @@
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
 
-**Version:** **0.1.0** for Forever interface `16001` and OpenMap **v0.8.18**, prepared for the stable Release channel. The user confirmed the addon and revised menu placement in the client and authorized stable publication. This is a limited smoke check; the wider testing matrix remains pending.
+**Version:** **[0.1.0](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0)** is published on GitHub for Forever interface `16001` and OpenMap **v0.8.18**. The same ZIP was uploaded automatically to CurseForge as stable **Release** file **10234952**, currently **Under Review** while the new project awaits moderator approval. The user confirmed the addon and revised menu placement in a limited client smoke check; the wider testing matrix remains pending.
 
 ## Features
 
@@ -17,7 +17,7 @@ A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addon
 ## Install and use
 
 1. Install the Forever build of **OpenMap v0.8.18** separately.
-2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases) or [CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
+2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`. The CurseForge project listing becomes available after moderator approval.
 3. Restart the client and enable **OpenMap Exploration** at character selection.
 4. In OpenMap's menu, open **Look > Unexplored areas** and enable OpenMap's **Show places to explore**.
 5. Find **Hide exploration markers** immediately below **Show places to explore** in that same section. It starts enabled. Hover inside an outlined unexplored area; turn the setting off to restore the yellow dots.
@@ -48,7 +48,7 @@ Branch and pull-request CI validates Lua, behavior, manifest and ZIP contents. V
 
 Source and bug reports: [brandonhenness/OpenMapExploration on GitHub](https://github.com/brandonhenness/OpenMapExploration).
 
-The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. File **10233238** is submitted and **Under Review**; the public listing is not yet confirmed. The owner can inspect the [file receipt](https://authors.curseforge.com/#/projects/1868632/files/10233238) or [project preview](https://www.curseforge.com/wow/addons/openmap-exploration/preview). GitHub release automation is prepared and awaits its publishing credentials and live version preflight. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
+The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. Stable file **10234952** is uploaded and **Under Review**; the owner can inspect its [file receipt](https://authors.curseforge.com/#/projects/1868632/files/10234952). GitHub release automation is configured and the stable distribution workflow completed successfully. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
 
 When reporting a bug, include the Forever interface/build, OpenMap and companion versions, locale, zone, zoom level, whether both settings are enabled, other map addons, reproducible steps and the first Lua error if any. Attach an actual screenshot where it helps. See the [testing guide](docs/testing.md) for expected behavior.
 

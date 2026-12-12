@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "releaseType": "release",
+  "status": "github-published-curseforge-under-review",
+  "publicationAuthorized": true,
+  "curseforge": {
+    "projectID": 1868632,
+    "slug": "openmap-exploration",
+    "projectURL": "https://www.curseforge.com/wow/addons/openmap-exploration",
+    "fileID": 10234952,
+    "fileURL": "https://authors.curseforge.com/#/projects/1868632/files/10234952",
+    "uploadConfirmed": true,
+    "moderationStatus": "Under Review",
+    "requiredDependency": {
+      "slug": "openmap",
+      "projectID": 1735937,
+      "type": "requiredDependency",
+      "fileConfigurationConfirmed": true
+    },
+    "apiSecretPresenceVerified": true,
+    "apiSecretName": "CF_API_TOKEN",
+    "releaseType": "release",
+    "publicationConfirmed": false,
+    "projectModerationPending": true,
+    "observedProjectFileCount": 2,
+    "stableSubmissionCount": 1,
+    "uploadDisplayTimeLocal": "Dec 11, 2026, 6:17 PM America/Los_Angeles",
+    "uploadTimeUTCMinute": "2026-12-12T02:17Z",
+    "timestampPrecision": "minute, approximate",
+    "receiptURL": "https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.1.0/curseforge-upload-receipt.json",
+    "localReceiptPath": ".research/stable-curseforge-upload-receipt.json",
+    "cdnURL": "https://edge.forgecdn.net/files/10234/952/OpenMapExploration-v0.1.0-forever.zip",
+    "cdnAvailabilityVerified": true,
+    "cdnHTTPStatus": 200,
+    "publicListingAvailabilityVerified": false,
+    "persistedChangelogVerified": true,
+    "persistedGameVersionVerified": true
+  },
+  "game": {
+    "name": "World of Warcraft",
+    "flavor": "Forever",
+    "versionName": "1.60.1",
+    "interface": 16001,
+    "gameVersionID": 17053,
+    "gameVersionTypeID": 88568,
+    "numericMappingVerified": true,
+    "portalSelectionVerified": true
+  },
+  "artifact": {
+    "path": "dist/OpenMapExploration-v0.1.0-forever.zip",
+    "sha256": "087dc5cad41d126f92751fe4384f7490283c300a5960da0329d90a222da64141",
+    "bytes": 21026,
+    "memberCount": 5,
+    "state": "uploaded-verified",
+    "sourceCompared": true,
+    "cdnAvailabilityVerified": true,
+    "cdnDownloadBytes": 21026,
+    "cdnDownloadSHA256": "087dc5cad41d126f92751fe4384f7490283c300a5960da0329d90a222da64141",
+    "githubBytesMatchSubmittedArchive": true,
+    "cdnBytesMatchUploadedArchive": true,
+    "allFiveMembersMatchTaggedSource": true,
+    "verificationRecordPath": ".research/0.1.0-distribution-verification.json",
+    "verifiedAtUTC": "2026-12-12T02:20:26.662684Z"
+  },
+  "github": {
+    "repository": "brandonhenness/OpenMapExploration",
+    "repositoryURL": "https://github.com/brandonhenness/OpenMapExploration",
+    "remoteConfigured": true,
+    "sourceCommit": "742964f9dbfaffb9dc84a491728e5612603dc757",
+    "tag": "v0.1.0",
+    "releaseID": 479065223,
+    "releaseURL": "https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0",
+    "draft": false,
+    "publicationConfirmed": true,
+    "ciRun": {
+      "id": 48914546841,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914546841"
+    },
+    "tagValidationRun": {
+      "id": 48914549798,
+      "conclusion": "success",
+      "publishJob": "skipped-publishing-gate-false",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914549798"
+    },
+    "preflightRun": {
+      "id": 48918019271,
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918019271",
+      "conclusion": "success",
+      "authenticated": true,
+      "approvedIDRerun": false
+    },
+    "prerelease": false,
+    "publicationTimeUTC": "2026-12-12T02:17:00Z",
+    "publicationTimeLocal": "2026-12-11 18:17 America/Los_Angeles",
+    "automationConfigured": true,
+    "releasePublishedWorkflowStarted": true,
+    "repositoryVariables": {
+      "CF_PROJECT_ID": "1868632",
+      "CF_GAME_VERSION_ID": "17053",
+      "CF_PUBLISH_ENABLED": "true",
+      "RELEASE_ENABLED": "true"
+    },
+    "approvedIDPreflightRun": {
+      "id": 48918125096,
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918125096",
+      "conclusion": "success",
+      "authenticated": true,
+      "approvedGameVersionID": 17053
+    },
+    "releaseWorkflowRun": {
+      "id": 48918206258,
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918206258",
+      "conclusion": "success",
+      "validateJob": "success",
+      "publishJob": "success"
+    }
+  },
+  "validation": {
+    "limitedClientSmokeConfirmed": true,
+    "fullManualMatrixCompleted": false,
+    "runtimeBehaviorChangedFromApprovedAlpha2": false,
+    "luaCasesPassed": 66,
+    "pythonCasesPassed": 30
+  },
+  "notes": [
+    "GitHub v0.1.0 is a published regular release from exact source 742964f9dbfaffb9dc84a491728e5612603dc757.",
+    "CF_API_TOKEN presence and all four publication variables were verified. The token value is not recorded.",
+    "Authenticated discovery and approved-ID preflight runs verified Forever 1.60.1 as ID 17053 and type 88568.",
+    "Automatic release.published workflow 48918206258 completed validation and publication successfully and recorded CurseForge file 10234952.",
+    "The author portal confirmed the stable file Release channel, Under Review status, persisted release notes, version 1.60.1, and required OpenMap dependency.",
+    "The project contains exactly two files: the original Alpha and this stable Release. The new project still awaits moderator approval before a public listing.",
+    "GitHub ZIP/checksum and the CDN download match the local validated archive byte-for-byte; all five members match tagged source.",
+    "The earlier Alpha upload has a separate ledger and must not be confused with this stable upload. The broader manual client matrix remains pending."
+  ]
+}

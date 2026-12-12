@@ -92,10 +92,34 @@ For **0.1.0-alpha.2** on **2026-12-11**, **66 Lua cases passed, 0 failed**: 46 e
 
 The final project-stamped upload ZIP contains **5 runtime/license files** and is **21,031 bytes**. Its SHA-256 is `1a7aa74348ef7944a369e00ec6dbe0de9850a0cd11b5d1f20def9d01681dccc5`. Its manifest declares CurseForge project **1868632** and the actual project website. The original installed alpha.1 companion was backed up before the update under `.research/install-backups/menu-placement-20261212T002902Z/`. Only the companion files are updated; OpenMap's source and saved preferences are untouched. The user confirmed the revised setting placement after reloading and authorized publication of alpha.2.
 
-GitHub Actions and BigWigs packaging have been prepared and inspected but have not run on a hosted repository for this project. The live CurseForge portal upload form was checked for **WoW Forever > 1.60.1**. The API numeric game-version IDs have not been authenticated in this session and remain unverified. Client rows above remain pending independently of these automated results. Re-run the commands against the final release source and reconfirm Forever's interface and CurseForge mapping before publication.
+The earlier alpha validation above preceded hosted automation. Hosted branch CI, tag validation and stable publication have now completed successfully; authenticated preflight verified Forever **1.60.1**, game-version ID **17053**, type **88568**. Client rows above remain pending independently of automated checks and release-channel selection.
 
 ## Initial CurseForge submission
 
 On **2026-12-11**, the alpha.2 archive identified above was submitted exactly once to project **1868632**. The author portal confirmed **file 10233238**, channel **Alpha**, version **1.60.1**, status **Under Review**. The file edit view retained the changelog and required OpenMap dependency. Automatic publication after approval was selected. A round-trip download from the portal-provided CDN URL returned HTTP 200 and exactly **21,031 bytes**, matching the submitted ZIP SHA-256 `1a7aa74348ef7944a369e00ec6dbe0de9850a0cd11b5d1f20def9d01681dccc5`. Moderator approval and the public project/file listing remain unconfirmed. See the [release ledger](releases/0.1.0-alpha.2.json) and [author receipt](https://authors.curseforge.com/#/projects/1868632/files/10233238).
 
 The downloaded CDN archive also passed CRC and exact five-member allowlist checks. Its manifest declares interface `16001`, version `0.1.0-alpha.2`, required dependency `OpenMap`, and CurseForge project `1868632`. The local publication receipt is preserved at `.research/curseforge-upload-receipt-0.1.0-alpha.2.json`.
+
+## Stable 0.1.0 distribution
+
+The user explicitly authorized stable publication after the limited client smoke
+check. Runtime behavior is unchanged from alpha.2. Source commit
+`742964f9dbfaffb9dc84a491728e5612603dc757`, tag **v0.1.0**, passed hosted CI and
+release validation with **66 Lua cases** and **30 Python cases**. The
+[release-published workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48918206258)
+completed validation and publication successfully.
+
+The [regular GitHub Release](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0)
+is published. Its durable receipt confirms CurseForge **file 10234952** on the
+**Release** channel for **1.60.1**. The author portal confirmed **Under Review**,
+persisted stable release notes and required **OpenMap** dependency. The new
+project still awaits moderator approval before the public listing.
+
+The stable ZIP contains **five runtime/license files**, **21,026 bytes**, SHA-256
+`087dc5cad41d126f92751fe4384f7490283c300a5960da0329d90a222da64141`.
+The downloaded GitHub ZIP/checksum, local archive, and HTTP-200 CurseForge CDN
+response match byte-for-byte; all five members were checked against tagged source.
+Verification was recorded at `2026-12-12T02:20:26.662684Z` in
+`.research/0.1.0-distribution-verification.json`. See the
+[stable release ledger](releases/0.1.0.json). These distribution checks do not
+complete the pending manual client matrix.
