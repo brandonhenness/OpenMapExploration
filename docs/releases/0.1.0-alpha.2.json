@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-alpha.2",
+  "releaseType": "alpha",
+  "status": "submitted-under-review",
+  "publicationAuthorizedDate": "2026-12-11",
+  "curseforge": {
+    "projectID": 1868632,
+    "slug": "openmap-exploration",
+    "projectURL": "https://www.curseforge.com/wow/addons/openmap-exploration",
+    "previewURL": "https://www.curseforge.com/wow/addons/openmap-exploration/preview",
+    "authorFilesURL": "https://authors.curseforge.com/#/projects/1868632/files",
+    "fileID": 10233238,
+    "fileURL": "https://authors.curseforge.com/#/projects/1868632/files/10233238",
+    "uploadConfirmed": true,
+    "moderationStatus": "Under Review",
+    "requiredDependency": {
+      "slug": "openmap",
+      "projectID": 1735937,
+      "type": "requiredDependency",
+      "portalConfigurationConfirmed": true,
+      "fileConfigurationConfirmed": true
+    },
+    "publicationConfirmed": false,
+    "autoPublishOnApproval": true,
+    "submissionCount": 1,
+    "observedProjectFileCount": 1,
+    "uploadDisplayTimeLocal": "Dec 11, 2026, 5:22 PM America/Los_Angeles",
+    "uploadTimeUTCMinute": "2026-12-12T01:22Z",
+    "timestampPrecision": "minute, approximate",
+    "cdnURL": "https://edge.forgecdn.net/files/10233/238/OpenMapExploration-v0.1.0-alpha.2-forever.zip",
+    "cdnAvailabilityVerified": true,
+    "persistedChangelogVerified": true,
+    "persistedGameVersionVerified": true,
+    "cdnHTTPStatus": 200,
+    "publicListingAvailabilityVerified": false,
+    "localReceiptPath": ".research/curseforge-upload-receipt-0.1.0-alpha.2.json"
+  },
+  "game": {
+    "name": "World of Warcraft",
+    "flavor": "Forever",
+    "versionName": "1.60.1",
+    "interface": 16001,
+    "gameVersionID": null,
+    "gameVersionTypeID": null,
+    "numericMappingVerified": false,
+    "portalSelectionVerified": true,
+    "portalSelection": "World of Warcraft > WoW Forever > 1.60.1"
+  },
+  "artifact": {
+    "path": "dist/OpenMapExploration-v0.1.0-alpha.2-forever.zip",
+    "sha256": "1a7aa74348ef7944a369e00ec6dbe0de9850a0cd11b5d1f20def9d01681dccc5",
+    "bytes": 21031,
+    "memberCount": 5,
+    "state": "uploaded-verified",
+    "projectMetadataStamped": true,
+    "cdnDownloadBytes": 21031,
+    "cdnDownloadSHA256": "1a7aa74348ef7944a369e00ec6dbe0de9850a0cd11b5d1f20def9d01681dccc5",
+    "cdnBytesMatchUploadedArchive": true,
+    "verificationDownloadPath": ".research/curseforge-download-10233238.zip",
+    "downloadValidation": {
+      "allowlistedMembers": 5,
+      "crcValid": true,
+      "manifest": {
+        "Interface": "16001",
+        "Version": "0.1.0-alpha.2",
+        "Dependencies": "OpenMap",
+        "X-Curse-Project-ID": "1868632"
+      }
+    }
+  },
+  "branding": {
+    "logo": "branding/curseforge-icon.png",
+    "logoUploaded": true,
+    "fullCropInspected": true
+  },
+  "github": {
+    "repository": null,
+    "remoteConfigured": false,
+    "automationConfigured": false,
+    "sourceCommit": null,
+    "tag": null,
+    "releaseURL": null
+  },
+  "validation": {
+    "luaCasesPassed": 66,
+    "pythonCasesPassed": 22,
+    "limitedClientSmokeConfirmed": true,
+    "fullManualMatrixCompleted": false
+  },
+  "notes": [
+    "Submitted exactly once through the signed-in author portal; the final project file list contained exactly one file.",
+    "File 10233238 was observed on the Alpha channel for version 1.60.1 with status Under Review.",
+    "The file edit view confirmed the persisted changelog, game version 1.60.1, and required OpenMap dependency.",
+    "The new project still awaits moderator approval, with automatic publication after approval selected.",
+    "The portal-provided CDN URL returned HTTP 200, 21,031 bytes, and the exact submitted archive SHA-256. Moderator approval and the public project/file listing remain unconfirmed.",
+    "API numeric game-version IDs remain unverified and null; the live portal flavor/version selection was verified."
+  ]
+}

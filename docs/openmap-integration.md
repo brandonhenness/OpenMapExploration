@@ -1,0 +1,199 @@
+# OpenMap integration
+
+## Inspected versions
+
+Inspected on 2026-12-11:
+
+- Installed **OpenMap v0.8.18**, Forever TOC interface **16001**.
+- [OpenMap source v0.8.18](https://github.com/openmap-world/openmap/tree/v0.8.18),
+  commit `c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee` (also `main` when inspected).
+- [Developer API](https://github.com/openmap-world/openmap/blob/v0.8.18/docs/api.md),
+  API major **1**, version **7**.
+- The installed `API.lua`, `Core.lua`, `Map/Explore.lua`, `Map/Stitch.lua`,
+  `Map/Panel.lua`, `Map/WorldMap.lua` and `Data/Forever/Explore.lua` were byte
+  identical to this source checkout.
+
+This is source and offline compatibility validation, **not an in-game test**.
+Retail's manifest/data are different and are not a supported target. The companion
+accepts only the audited OpenMap version and validates the required contracts;
+an unknown release retains its normal exploration behavior. New OpenMap versions
+need an explicit source audit and compatibility update.
+
+The optional `tests/upstream.lua` smoke test also executed the installed,
+unmodified `Map/Explore.lua` with fictional data through Lua 5.1. All three cases
+passed, covering native build/capture order, discovery/pool refresh and native
+visibility/toggle rules. See [testing](testing.md#optional-native-source-smoke-test)
+for reproduction and the limits of these mocks.
+
+## Public API and native menu placement
+
+The companion uses `OpenMapAPI.RegisterMenuToggle` with a stable owner/id,
+`tab = "look"`, and OpenMap's localized `Unexplored areas` section name. Repeated
+registration replaces that id; OpenMap supplies the native checkbox and optional
+favorite button. Its preference belongs to `OpenMapExplorationDB`, not `OpenMapDB`.
+
+**OpenMap v0.8.18 cannot insert this row into the existing native section through
+its public API.** `API.lua`'s `ExtraMenuRows(row)` generates headings for extension
+rows, and `Map/Panel.lua`'s local `Rows()` appends them after the native rows. Matching
+the section string produces a second `Unexplored areas` heading in the Look tab.
+It does not merge the headings. Version **0.1.0-alpha.2** adds a narrowly scoped,
+version-checked menu adapter to place the existing registered checkbox directly
+after the native `explore` row. Public registration remains responsible for its
+state, native styling, clicks and favorite identity.
+
+`OpenMapMenu.lua` locates only the named `OpenMapMenu` and the menu's checked
+checklist/scroll references. It identifies rows by their stable ids (`explore`
+and `ext.OpenMapExploration.hideMarkers`), validates their section headings and
+rendered geometry, and reflows the existing controls within their native columns.
+The adapter reads native row hit heights, so wrapped labels and secondary notes
+keep their measured space. It hides the extension heading only when removing
+this addon's row leaves that section empty; other addons' controls remain intact.
+
+The hook runs synchronously when the native checklist layout has completed,
+including menu opening, tab changes, checkbox/favorite refreshes and resizing.
+It updates checklist/content height, scrollbar range and clamped scroll position.
+It does not replace OpenMap's row builders, change its saved menu preferences,
+install global iteration hooks, or modify OpenMap's files. If required menu
+identities or geometry fail validation, the adapter leaves the ordinary separate
+section as the fallback. This private compatibility dependency must be re-audited
+alongside exploration internals for a new OpenMap version.
+
+The public spec also has no description field, and does **not** register a native
+options-panel entry. The companion wraps the exported private `worldmap:Options()`
+factory to add only its own independent toggle after `explore` (native order
+23.57). This entry includes the requested description. It returns OpenMap's
+original options unchanged apart from the new addon-owned key. OpenMap's existing
+options notification and menu refresh are used to keep both representations in
+sync. No independent settings panel, slash command, or minimap button is created.
+
+The smallest upstream settings improvement would be an optional registered
+`description` plus `after = "explore"` (or a documented native section id), with
+the panel merging matching headings and the options factory explicitly exposing
+registered toggles. Merely accepting `section` and `tab` does not provide these
+behaviors today.
+
+## Exploration ownership and geometry
+
+The verified implementation is in `Map/Explore.lua`:
+
+1. Each zone owns `MapStitch.PinSet("explore" .. mapID, 3, 2)`.
+2. `BuildZone` draws all loops of one unexplored piece through `AddPath`, then
+   creates that piece's individual pin through `AddPin`.
+3. The returned pin receives `area`, `mapID`, the native `SpotEnter` handler, and
+   `GameTooltip_Hide` as its leave handler.
+4. Counts use the separate `exploreCount` set, visible below zoom 3. They are not
+   individual exploration markers and are never suppressed.
+
+Boundaries are generated by OpenMap from the game's terrain, stored in its own
+`Data/Forever/Explore.lua`, and decoded into world-coordinate paths by OpenMap.
+Loops can describe disconnected regions **and holes** (see upstream
+`tools/map-data/explore.py`, the outline-generation step). Hit testing uses an
+even-odd crossing rule across all loops, with an inexpensive overall bounding
+check. A rectangular approximation or a union that fills holes is incorrect.
+
+The adapter captures the actual world-coordinate path tables supplied to
+`AddPath` and associates them with the next individual exploration pin in that
+set. It neither decodes nor distributes the exploration database, creates
+outlines, nor changes an outline's path, thickness, opacity, color, or frame.
+Pins without an outline (for example some indoor-only exploration pieces) retain
+their native behavior because there is no geographical hover region to transfer.
+
+## Narrow private compatibility layer
+
+These exported internals are **not** promised by `OpenMapAPI`:
+
+| Contract | Why it is needed |
+| --- | --- |
+| `_G.OpenMap:GetModule("worldmap")`, `OpenMap.MapStitch` | Reach the audited exploration renderer, not unrelated addons |
+| `MapStitch.PinSet`, `GetPinSet` | Identify exploration sets by ownership and exact map id; never by texture/color |
+| `MapStitch.AddPath`, `AddPin` | Observe actual rendered polygons and their corresponding native pin |
+| `MapStitch.ClearPinSet` | Release geometry and restore state before pins are pooled/reused |
+| `MapStitch.viewHooks` | Synchronize immediately after native exploration's view update |
+| `worldmap.RefreshExplore` | Synchronize after discovery/settings refresh |
+| Set `pins`, `lines`, `frame`, `on`, `shownNow` | Honor native exploration visibility/zoom and lifetime |
+| Pin `area`, `mapID`, scripts, alpha/mouse state | Transfer native tooltip behavior and reversibly suppress only the individual pin |
+| `worldmap:Options()`, `NotifyOptions` | Add the companion's preference to OpenMap's existing fallback options |
+| `worldmap:SetupPanel()`, named `OpenMapMenu`, native checklist `heads`/`boxes`, row ids and measured hit heights | Place only the companion's existing checkbox after the native exploration control |
+| Native checklist height and scroll-frame completion calls, content frame and scrollbar | Reapply checked placement after native layout changes and keep scrolling accurate |
+| `IsPainting`, `IsSketching`, `PinMode`, `OwnCanvas`, `instanceWorldHidden` | Yield to drawing, placement, combat view, and instance overlays |
+
+Wrappers preserve original calls and returns. The integration records native
+state before suppression, restores it when disabled, and releases records when
+the native set clears. Initialization validates the dependency, API, version and
+required functions before enabling suppression. A contract failure turns off
+companion behavior and restores the tracked native pins, rather than leaving a
+partially modified exploration layer. There is no source-file patch, debug
+upvalue access, replacement exploration database, or frame enumeration by icon
+appearance.
+
+`AddPin` returns before `BuildZone` assigns its new `area`/`mapID` and tooltip
+scripts; therefore capture occurs first, and suppression/validation happens only
+after the native build finishes. Pools belong to each set. A returned pooled pin
+must never retain a previous region's tooltip or suppression state.
+
+## Native tooltip and interaction priority
+
+The original `SpotEnter(pin)` supplies the area name through `C_Map.GetAreaInfo`
+and delegates achievement title/progress to native `ProgressLine`. Its verified
+input contract uses only `area`, `mapID`, and the passed frame as a tooltip owner.
+The companion invokes this original handler with a one-unit, mouse-disabled
+proxy frame carrying those native fields. The proxy is anchored at the cursor
+using `GetCursorPosition()` divided by `UIParent:GetEffectiveScale()`. This keeps
+the tooltip visible even when the old dot's own culling cell is outside the view.
+The original dot has alpha zero and mouse interaction disabled while transferred;
+its saved alpha and mouse state are restored when the companion setting is off.
+No tooltip calculation or rendered text is cached. Native exploration events
+clear/rebuild regions, invalidating an active tooltip as needed.
+
+Cursor world positions come from `OpenMapAPI.CursorPosition()`. It uses the same
+stitched transform as OpenMap and checks the visible map/scroll container.
+`OpenMap_ViewChanged` is deliberately throttled by OpenMap (0.15 seconds); exact
+render synchronization uses the audited internal view hook instead. No large
+mouse-catching region is created, and the companion handles no map clicks,
+drags, wheel input, or protected UI operations.
+
+Native map interactions remain first. The adapter yields to another tooltip
+owner, interactive icons/controls, held mouse buttons, painting/sketching and pin
+placement. Tooltip cleanup checks ownership of the inert proxy and never hides
+another element's tooltip. The usual surface is identified by the map's existing
+`IsCanvasMouseFocus()` method. The combat map's own interactive surface is the
+parent of the canvas returned by `worldmap.OwnCanvas()`; only that exact focused
+frame is accepted. Native group pins need care because their frames cover the
+canvas. OpenMap uses `GetMouseOverUnits()` for actual unit hits and a separate
+mouse-disabled UnitPositionFrame for combat groups (`Map/Nav.lua`). Those native
+tooltips retain priority through the other-owner check; the companion does not
+treat a whole group frame as an exploration marker or change its interaction.
+
+The map's own set visibility remains authoritative for neighboring zones and
+zoom. An individual pin's culling cell is not a region boundary: the cursor can
+be inside a visible polygon when its old dot would be outside that cell. Geometry
+is retained only for currently built exploration sets and released on their
+native eviction; hover work is restricted to visible sets and bounding checks.
+
+## Discovery lifecycle
+
+OpenMap handles `MAP_EXPLORATION_UPDATED`, `ZONE_CHANGED`,
+`ZONE_CHANGED_NEW_AREA`, and `ACHIEVEMENT_EARNED`, and its own
+`MapStitch.exploredHooks`. It refreshes immediately while the map is open or
+defers until its next opening. `RefreshExplore` rebuilds changed zones, and
+`ClearPinSet` invalidates their transferred hover regions. The companion reuses
+that state machine rather than independently tracking discovery.
+
+## Audit hashes
+
+SHA-256 of the installed audited files (2026-12-11):
+
+```text
+API.lua                     6faac44e93463091b2a03e66821f75ffc6ae60959a64fe38eebe72cf782f5eb1
+Core.lua                    322f16f12cba02376a0d7cfcbdc26e85a53f09ba5352ed26b9144377fa58face
+Map/Explore.lua             ffaf7621ced8e2a1fe79d563244f96ca1ad496ec8cf4769d94d401c068c81076
+Map/Stitch.lua              a87231e586f269c973844d369c9be7b76a653b50e94d6fe7e845c6a375591fe0
+Map/Panel.lua               f1076f56448757f6bd5395f1b6828dcf751ee7c2e68d454c64cde21aba6ea96d
+Map/WorldMap.lua            dc700b8777b89930d13184c8e577450797c1cc808eb7cca7f99d00377ef69ed0
+Data/Forever/Explore.lua    e3688eea0d8fa40c14a61dc3e6d4dbfd3cbbb7c836aad3efc100a0b06037b3cf
+OpenMap.toc                 7de1b3548bc9b4060714e59fa23290be01978faf3586cca56e3b05837beafe91
+```
+
+OpenMap's code is MIT-licensed; this companion's own code is GPL-3.0. No OpenMap
+source, map data, texture, or artwork is included in the distribution. The native
+path capture is runtime interoperability, not a redistributed map dataset.
