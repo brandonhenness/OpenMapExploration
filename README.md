@@ -4,7 +4,7 @@
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
 
-**Status:** Initial alpha **0.1.0-alpha.2** for Forever interface `16001` and OpenMap **v0.8.18** was submitted to CurseForge on **2026-12-11** as file **10233238** and is **Under Review**. Automatic publication after approval is selected; moderator approval and the public listing are still pending. The user confirmed that the addon and revised menu placement look good in the client. This is a limited smoke check; the wider testing matrix remains pending.
+**Version:** **0.1.0** for Forever interface `16001` and OpenMap **v0.8.18**, prepared for the stable Release channel. The user confirmed the addon and revised menu placement in the client and authorized stable publication. This is a limited smoke check; the wider testing matrix remains pending.
 
 ## Features
 
@@ -17,7 +17,7 @@ A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addon
 ## Install and use
 
 1. Install the Forever build of **OpenMap v0.8.18** separately.
-2. Extract `dist/OpenMapExploration-dev-forever.zip` into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
+2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases) or [CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
 3. Restart the client and enable **OpenMap Exploration** at character selection.
 4. In OpenMap's menu, open **Look > Unexplored areas** and enable OpenMap's **Show places to explore**.
 5. Find **Hide exploration markers** immediately below **Show places to explore** in that same section. It starts enabled. Hover inside an outlined unexplored area; turn the setting off to restore the yellow dots.
@@ -44,7 +44,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 python tools/package.py --output dist/OpenMapExploration-dev-forever.zip
 ```
 
-CI validates Lua, behavior, manifest and ZIP contents without publishing. Tag publishing stays disabled until repository configuration is complete; see [first-release setup](docs/releasing.md).
+Branch and pull-request CI validates Lua, behavior, manifest and ZIP contents. Version tags and newly published GitHub Releases use the release workflow, which verifies the exact archive before uploading to CurseForge and records the confirmed file ID. Publication is gated on repository configuration; see [release setup and recovery](docs/releasing.md).
 
 Source and bug reports: [brandonhenness/OpenMapExploration on GitHub](https://github.com/brandonhenness/OpenMapExploration).
 

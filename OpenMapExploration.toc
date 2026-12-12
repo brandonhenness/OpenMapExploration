@@ -2,7 +2,7 @@
 ## Title: OpenMap Exploration
 ## Notes: Hide OpenMap's exploration markers and hover unexplored areas for their tooltips.
 ## Author: Brandon Henness
-## Version: 0.1.0-alpha.2
+## Version: 0.1.0
 ## Dependencies: OpenMap
 ## SavedVariables: OpenMapExplorationDB
 ## X-License: GPL-3.0-only

@@ -8,6 +8,8 @@ Version **0.1.0-alpha.2** addresses the heading with a checked private menu adap
 
 ## Automated checks
 
+The stable **0.1.0** preparation retains the client-confirmed alpha.2 runtime and adds published-release workflow validation. The latest checks passed **66 Lua cases** and **30 Python cases**; all **8 Lua files** compile. The first public GitHub CI run also passed: [run 48914128680](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914128680).
+
 Run from the repository root with Lua 5.1 and Python 3.10+:
 
 ```sh

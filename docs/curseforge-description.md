@@ -14,7 +14,7 @@ Explore the outlined area, without another yellow dot on the map.
 
 ## Required addon
 
-Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. This initial alpha supports **OpenMap v0.8.18** and Forever interface **16001**. Other OpenMap releases retain their original exploration behavior until compatibility has been reviewed.
+Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.1.0** supports **OpenMap v0.8.18** and Forever interface **16001**. Other OpenMap releases retain their original exploration behavior until compatibility has been reviewed.
 
 ## How to use
 
@@ -29,9 +29,9 @@ The setting persists across sessions. Disable it to restore the dots immediately
 
 A few native exploration entries, such as indoor-only locations, have no outline. Those retain their original markers because there is no area to hover over. Exploration information appears only while OpenMap's exploration layer is visible, and other map controls and tooltips take priority.
 
-This is an initial **Alpha** release. The current build received a limited in-game check, including the setting placement; wider compatibility, combat and performance testing remains in progress.
+The current build received a limited in-game check, including the setting placement; wider compatibility, combat and performance testing remains in progress.
 
-When reporting an issue, include the Forever client, OpenMap and companion versions, zone, other map addons, reproduction steps and the first Lua error if any.
+Report issues on [GitHub](https://github.com/brandonhenness/OpenMapExploration/issues). Include the Forever client, OpenMap and companion versions, zone, other map addons, reproduction steps and the first Lua error if any.
 
 ## License and attribution
 

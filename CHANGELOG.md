@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0 — 2026-12-11
+
+- Promote the client-confirmed exploration behavior and native setting placement to the stable **Release** channel for CurseForge client distribution.
+- Publish the source and issue tracker at [brandonhenness/OpenMapExploration](https://github.com/brandonhenness/OpenMapExploration).
+- Validate version tags and newly published GitHub Releases, distribute the exact same Forever ZIP to CurseForge, and preserve checksums and upload receipts to prevent duplicate uploads.
+- Expand packaging and publishing coverage to **30 Python tests**, alongside **66 Lua tests**.
+
+The runtime behavior is unchanged from the approved alpha.2 build. Stable publication was explicitly requested; the broader manual combat, performance and compatibility matrix remains pending.
+
 ## 0.1.0-alpha.2 — submitted for review, 2026-12-11
 
 - Place **Hide exploration markers** directly below **Show places to explore** in OpenMap's existing **Unexplored areas** section.
