@@ -5,6 +5,8 @@
 - Add a saved **Area shading opacity** slider directly below **Shade unexplored areas**, using the same native style as OpenMap's other sliders. Adjust the fill immediately from 0–100% in 1% steps, independently of border opacity; the account-wide default is 16%.
 - Keep the gold hover fill slightly stronger at 1.25 times the chosen opacity, capped at 100%. A 0% setting remains transparent during hover.
 
+Published [v0.2.1 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1) and uploaded the same ZIP to CurseForge as **Release file 10266387** for Forever **1.60.1**. The [upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json) confirms acceptance; GitHub and HTTP-200 CurseForge CDN downloads match byte-for-byte. The new file's public listing and moderation status remain unverified. Local and hosted validation passed **120 Lua tests and 31 Python tests**; detailed client checks remain pending.
+
 ## 0.2.0 — 2026-12-12
 
 - Add **Shade unexplored areas**, a saved checkbox directly below **Show places to explore** in the OpenMap menu and native options. It starts off, fills the exact unexplored polygons with subtle dark gray, and highlights gold during existing area hover. Holes and gaps stay clear; native exploration visibility and discovery remain authoritative.

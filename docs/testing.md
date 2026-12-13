@@ -18,13 +18,21 @@ and is separate from OpenMap's **Darken unexplored areas** terrain setting.
 Client fill appearance, clipping, seams, interaction and combat checks remain
 pending; previous slider validation does not cover the new renderer.
 
-The unreleased development source adds **Area shading opacity** directly below
+The published **0.2.1** release adds **Area shading opacity** directly below
 the shading checkbox, before marker hiding. It defaults to 16%, saves account-wide,
 and updates fills immediately from 0–100% in 1% steps independently of border
 opacity. Hover uses 1.25 times the selected alpha, capped at 100%; 0% stays
 transparent. Both opacity sliders use the same native control style.
 
 ## Automated checks
+
+Stable **0.2.1** passed **120 Lua tests and 31 Python tests**, compilation of all
+**10 Lua files**, and manifest/ZIP validation. Authenticated
+[preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060705866),
+[hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060770161)
+and the [release workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060844149)
+all succeeded. These checks do not establish client appearance or complete the
+manual matrix.
 
 Stable **0.2.0** passed **111 Lua cases** and **31 Python cases**, compilation of all **10 Lua files**, syntax checks for all **7 Bash workflow blocks**, and manifest/ZIP validation. [Hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053836952) and the [release distribution workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053909686) completed successfully. The [authenticated CurseForge preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143) also passed. These results remain separate from the pending manual client checks.
 
@@ -108,6 +116,14 @@ Every specific row below remains **pending** until someone records that check in
 Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+For stable **0.2.1** on **2026-12-12**, source
+`550db94f63760e9344e56f67f86a62bf33da07aa` passed the checks above and was
+published through the release workflow. The official six-file ZIP was installed
+after backing up the prior files under
+`.research/install-backups/release-0.2.1-20261213T031854Z/`; all six installed files
+were verified byte-identical to the official archive. See the distribution record
+below and [release ledger](releases/0.2.1.json). Client checks remain pending.
 
 For the unreleased **shading opacity slider** on **2026-12-12**, **120 Lua cases
 and 31 Python cases passed**, all **10 Lua files** compiled under Lua 5.1, and
@@ -194,3 +210,11 @@ Source commit `08a1e9c074f4f7acee245db170a73604c187e3cc`, tag **v0.2.0**, is the
 The distribution workflow confirmed CurseForge **file 10265319**, project **1868632**, channel **Release**, for Forever **1.60.1**. Its [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json) records acceptance. Both the GitHub archive and CurseForge CDN download returned HTTP 200 and matched byte-for-byte: **27,071 bytes**, **six members**, SHA-256 `0f4d96a2241e6398e038a2bfc121b495847a8be6f7eab46b5c85c44d961b2887`. Every archive member matched the tagged source.
 
 The exact official six-file package was installed after backing up the previous files under `.research/install-backups/release-0.2.0-20261213T015824Z/`. See [the release ledger](releases/0.2.0.json) for the immutable source and artifact identity. The public CurseForge project was accessible but still listed 0.1.0 when checked; the new file's public listing and moderation status were not verified. Upload acceptance and matching CDN bytes do not establish moderation approval. Detailed new fill rendering, final menu arrangement, combat and performance checks remain pending.
+
+## Stable 0.2.1 distribution
+
+Source commit `550db94f63760e9344e56f67f86a62bf33da07aa`, tag **v0.2.1**, is the exact source of [GitHub Release 480051547](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1). It was published as a regular release (`draft=false`, `prerelease=false`) at `2026-12-13T03:19:11Z`, on **December 12, 2026** in America/Los_Angeles. The published release body matches `docs/release-notes-0.2.1.md`.
+
+The distribution workflow confirmed CurseForge **file 10266387**, project **1868632**, channel **Release**, for Forever **1.60.1**. Its [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json) records acceptance. The GitHub archive and HTTP-200 CurseForge CDN download matched byte-for-byte: **27,606 bytes**, **six members**, SHA-256 `d5fa778992bde0ab7a75d44cf0bafa71ef8e9a076f27a94ae171a3bb8c8c8ea7`. Every archive member matched the tagged source. Verification was recorded at `2026-12-13T03:19:56.656729+00:00` in `.research/0.2.1-distribution-verification.json`.
+
+All six official files were installed and byte-verified after checking the prior-file backup under `.research/install-backups/release-0.2.1-20261213T031854Z/`. New-file moderation and public listing status remain unverified; upload acceptance and matching CDN bytes do not establish either. The locally prepared project description includes the new slider, but the live project description has not been updated for 0.2.1. Detailed client appearance, fill rendering, combat and performance checks remain pending. See [the release ledger](releases/0.2.1.json).

@@ -1,5 +1,30 @@
 # Releases
 
+Stable **[0.2.1](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1)**
+is published from source `550db94f63760e9344e56f67f86a62bf33da07aa`. It adds
+the separate native-style **Area shading opacity** slider, defaulting to 16%.
+The [release workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060844149)
+completed validation and publication, confirming CurseForge **file 10266387** on
+the **Release** channel for Forever **1.60.1**. Its
+[durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json)
+confirms acceptance. Public listing and moderation status for this new file remain
+unverified; the earlier 0.2.0 public availability record below is unchanged.
+
+Authenticated [preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060705866),
+[branch CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060770161)
+and release validation all passed. Local and hosted checks passed **120 Lua tests
+and 31 Python tests**; all **10 Lua files** compiled. The detailed client matrix
+remains pending. The new slider project description is prepared locally in
+[curseforge-description.md](curseforge-description.md); its live update is pending.
+
+The official six-file ZIP is **27,606 bytes**, SHA-256
+`d5fa778992bde0ab7a75d44cf0bafa71ef8e9a076f27a94ae171a3bb8c8c8ea7`.
+GitHub and HTTP-200 CurseForge CDN downloads match byte-for-byte; all six members
+match tagged source. The official files were installed locally after backing up
+and verifying the prior installation. See the [0.2.1 release ledger](releases/0.2.1.json).
+
+## Previous 0.2.0 distribution record
+
 Stable **[0.2.0](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0)**
 is published from source `08a1e9c074f4f7acee245db170a73604c187e3cc`. It adds
 configurable subdued borders, native-style opacity controls, optional polygon
@@ -170,15 +195,15 @@ in both `.pkgmeta` and upload metadata.
 
 For a later release, choose an unused semantic version, update its manifest and
 changelog, record the actual extent of client testing, validate, commit, then tag
-that exact reviewed source. For example, when preparing **0.2.1**:
+that exact reviewed source. For example, when preparing **0.2.2**:
 
 ```powershell
 python tools/package.py
 lua5.1 tests/run.lua
 python -m unittest discover -s tests -p 'test_*.py' -v
-python tools/package.py --version v0.2.1 --output dist/OpenMapExploration-v0.2.1-forever.zip
-git tag -a v0.2.1 -m 'OpenMap Exploration 0.2.1'
-git push origin v0.2.1
+python tools/package.py --version v0.2.2 --output dist/OpenMapExploration-v0.2.2-forever.zip
+git tag -a v0.2.2 -m 'OpenMap Exploration 0.2.2'
+git push origin v0.2.2
 ```
 
 Published **v0.1.0** is immutable: do not retag it or overwrite its distributed ZIP. Do not move any existing tag or replace an already distributed ZIP. Lua executable

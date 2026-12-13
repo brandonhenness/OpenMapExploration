@@ -4,7 +4,7 @@
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
 
-**Version:** **0.2.1** is prepared for Forever interface `16001` and **OpenMap v0.8.18**. Publication is pending. The previous **[0.2.0 release](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0)** is publicly listed on [CurseForge as Release file 10265319](https://www.curseforge.com/wow/addons/openmap-exploration/files/10265319) for **1.60.1**, with its identity confirmed by the [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json).
+**Version:** **[0.2.1](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1)** is published for Forever interface `16001` and **OpenMap v0.8.18**. The same ZIP was accepted by CurseForge as **Release file 10266387** for **1.60.1**, confirmed by the [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json). GitHub and CurseForge CDN downloads match byte-for-byte; the new file's public listing and moderation status remain unverified.
 
 Version 0.2.0 adds quieter gray boundaries at 40% opacity by default, a native-style **Area border opacity** slider, gold hover highlighting and optional translucent polygon shading. The user confirmed the earlier addon and opacity adjustment in limited client checks; the new fill and final menu arrangement still need the [manual client checks](docs/testing.md).
 
@@ -56,7 +56,7 @@ Branch and pull-request CI validates Lua, behavior, manifest and ZIP contents. V
 
 Source and bug reports: [brandonhenness/OpenMapExploration on GitHub](https://github.com/brandonhenness/OpenMapExploration).
 
-The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. Version 0.2.0 is publicly listed as **Release file 10265319**; see [its release ledger](docs/releases/0.2.0.json) for the source tag, checksum and confirmed receipt. The GitHub and CurseForge CDN downloads were verified byte-identical. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
+The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. See the [0.2.1 release ledger](docs/releases/0.2.1.json) for the source tag, checksum and accepted upload. The earlier 0.2.0 file was verified publicly listed. The updated slider description is prepared in [docs/curseforge-description.md](docs/curseforge-description.md); its publication to the live project description remains pending. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
 
 When reporting a bug, include the Forever interface/build, OpenMap and companion versions, locale, zone, zoom level, the companion settings, other map addons, reproducible steps and the first Lua error if any. Attach an actual screenshot where it helps. See the [testing guide](docs/testing.md) for expected behavior.
 

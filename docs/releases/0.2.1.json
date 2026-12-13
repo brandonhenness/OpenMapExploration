@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.1",
+  "releaseType": "release",
+  "status": "github-published-curseforge-upload-confirmed",
+  "publicationAuthorized": true,
+  "github": {
+    "repository": "brandonhenness/OpenMapExploration",
+    "sourceCommit": "550db94f63760e9344e56f67f86a62bf33da07aa",
+    "tag": "v0.2.1",
+    "releaseID": 480051547,
+    "releaseURL": "https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1",
+    "draft": false,
+    "prerelease": false,
+    "publicationConfirmed": true,
+    "publicationTimeUTC": "2026-12-13T03:19:11Z",
+    "ciRun": {
+      "id": 49060770161,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060770161"
+    },
+    "preflightRun": {
+      "id": 49060705866,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060705866"
+    },
+    "releaseWorkflowRun": {
+      "id": 49060844149,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49060844149"
+    },
+    "releaseNotesMatchVersionedSource": true
+  },
+  "curseforge": {
+    "projectID": 1868632,
+    "slug": "openmap-exploration",
+    "projectURL": "https://www.curseforge.com/wow/addons/openmap-exploration",
+    "fileID": 10266387,
+    "fileURL": "https://authors.curseforge.com/#/projects/1868632/files/10266387",
+    "publicFileURL": "https://www.curseforge.com/wow/addons/openmap-exploration/files/10266387",
+    "uploadConfirmed": true,
+    "releaseType": "release",
+    "moderationStatus": null,
+    "moderationStatusVerified": false,
+    "publicListingAvailabilityVerified": false,
+    "publicationConfirmed": false,
+    "receiptURL": "https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json",
+    "cdnURL": "https://edge.forgecdn.net/files/10266/387/OpenMapExploration-v0.2.1-forever.zip",
+    "cdnHTTPStatus": 200,
+    "cdnAvailabilityVerified": true,
+    "projectDescriptionPreparedPath": "docs/curseforge-description.md",
+    "projectDescriptionUpdatedForThisVersion": false
+  },
+  "game": {
+    "name": "World of Warcraft",
+    "flavor": "Forever",
+    "versionName": "1.60.1",
+    "interface": 16001,
+    "gameVersionID": 17053,
+    "gameVersionTypeID": 88568,
+    "numericMappingVerified": true
+  },
+  "artifact": {
+    "path": "dist/OpenMapExploration-v0.2.1-forever.zip",
+    "filename": "OpenMapExploration-v0.2.1-forever.zip",
+    "bytes": 27606,
+    "sha256": "d5fa778992bde0ab7a75d44cf0bafa71ef8e9a076f27a94ae171a3bb8c8c8ea7",
+    "memberCount": 6,
+    "allMembersMatchSource": true,
+    "githubAndCurseForgeBytesMatch": true,
+    "state": "uploaded-verified",
+    "verifiedAtUTC": "2026-12-13T03:19:56.656729+00:00",
+    "verificationRecordPath": ".research/0.2.1-distribution-verification.json"
+  },
+  "validation": {
+    "luaCasesPassed": 120,
+    "pythonCasesPassed": 31,
+    "luaFilesCompiled": 10,
+    "fullManualMatrixCompleted": false,
+    "newShadingVisualCheckCompleted": false
+  },
+  "localInstall": {
+    "matchesPublishedArchive": true,
+    "backupPath": ".research/install-backups/release-0.2.1-20261213T031854Z/"
+  },
+  "notes": [
+    "Area shading opacity follows Shade unexplored areas and precedes marker hiding; it defaults to 16% independently of border opacity.",
+    "API acceptance and matching CDN bytes do not establish public listing or moderation approval.",
+    "The prior 0.2.0 file's public availability and live description update remain separately recorded in its historical ledger.",
+    "The 0.2.1 slider project description is prepared locally only; the file-specific release changelog includes the slider."
+  ]
+}
