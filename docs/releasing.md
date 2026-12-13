@@ -1,16 +1,27 @@
 # Releases
 
-Stable **0.2.0** is being prepared with configurable subdued borders, native-style
-opacity controls, optional polygon shading and the revised exploration settings
-order. Publication is authorized; the tag workflow will validate the six-file
-Forever ZIP, create the GitHub Release, upload the same archive to CurseForge and
-record its confirmed file ID. The detailed client test matrix remains pending.
+Stable **[0.2.0](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0)**
+is published from source `08a1e9c074f4f7acee245db170a73604c187e3cc`. It adds
+configurable subdued borders, native-style opacity controls, optional polygon
+shading and the revised exploration settings order. The
+[release workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053909686)
+completed validation and publication, confirming CurseForge **file 10265319** on
+the **Release** channel for Forever **1.60.1**. The
+[durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json)
+records its immutable identity. New-file public listing and moderation status
+were not verified; the detailed client test matrix remains pending.
 
-Local release validation passed 111 Lua cases and 31 Python cases. Authenticated
+Local and hosted release validation passed 111 Lua cases and 31 Python cases. Authenticated
 [preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143)
 verified the live approved Forever version mapping. CI and release setup now
 install Lua from Ubuntu's own package sources, avoiding unrelated third-party
 repository failures while retaining package signature checks.
+
+The official six-file ZIP is **27,071 bytes**, SHA-256
+`0f4d96a2241e6398e038a2bfc121b495847a8be6f7eab46b5c85c44d961b2887`.
+GitHub and HTTP-200 CurseForge CDN downloads match byte-for-byte; all six members
+match tagged source. The same official files were installed locally after a
+verified backup. See the [0.2.0 release ledger](releases/0.2.0.json).
 
 ## Previous 0.1.0 distribution record
 

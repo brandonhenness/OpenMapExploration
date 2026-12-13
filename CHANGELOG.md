@@ -9,7 +9,9 @@
 - Highlight the hovered area's existing boundary in OpenMap's gold at 90% opacity alongside its native tooltip; return it to gray when hover ends.
 - Preserve native outline shape, position and thickness, and restore original styling when the setting is disabled, before lines return to their native pool, or if a compatibility check fails.
 
-Prepared for stable release with the menu ordered **Show places to explore → Shade unexplored areas → Hide exploration markers → Area border opacity**. Earlier client checks cover the addon and opacity adjustment; detailed new fill, final menu arrangement, combat and performance checks remain pending. The prior **0.1.0** archives are unchanged.
+Released with the menu ordered **Show places to explore → Shade unexplored areas → Hide exploration markers → Area border opacity**. Earlier client checks cover the addon and opacity adjustment; detailed new fill, final menu arrangement, combat and performance checks remain pending. The prior **0.1.0** archives are unchanged.
+
+Published [v0.2.0 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0) and uploaded the exact same six-file ZIP to CurseForge as **Release file 10265319** for Forever **1.60.1**. The [upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json) confirms acceptance, and GitHub/CurseForge CDN downloads match byte-for-byte. The public CurseForge project still listed 0.1.0 when checked; the new file's public listing and moderation status remain unconfirmed.
 
 ## 0.1.0 — 2026-12-11
 

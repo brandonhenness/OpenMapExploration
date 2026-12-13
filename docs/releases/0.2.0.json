@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.0",
+  "releaseType": "release",
+  "status": "github-published-curseforge-upload-confirmed",
+  "publicationAuthorized": true,
+  "github": {
+    "repository": "brandonhenness/OpenMapExploration",
+    "sourceCommit": "08a1e9c074f4f7acee245db170a73604c187e3cc",
+    "tag": "v0.2.0",
+    "releaseID": 480008853,
+    "releaseURL": "https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0",
+    "draft": false,
+    "prerelease": false,
+    "publicationConfirmed": true,
+    "publicationTimeUTC": "2026-12-13T01:59:26Z",
+    "ciRun": {
+      "id": 49053836952,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053836952"
+    },
+    "preflightRun": {
+      "id": 49053606143,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143"
+    },
+    "releaseWorkflowRun": {
+      "id": 49053909686,
+      "conclusion": "success",
+      "validateJob": "success",
+      "publishJob": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053909686"
+    },
+    "releaseNotesMatchVersionedSource": true
+  },
+  "curseforge": {
+    "projectID": 1868632,
+    "slug": "openmap-exploration",
+    "projectURL": "https://www.curseforge.com/wow/addons/openmap-exploration",
+    "fileID": 10265319,
+    "fileURL": "https://authors.curseforge.com/#/projects/1868632/files/10265319",
+    "uploadConfirmed": true,
+    "releaseType": "release",
+    "moderationStatus": null,
+    "moderationStatusVerified": false,
+    "publicListingAvailabilityVerified": false,
+    "projectPublicListingAvailabilityVerified": true,
+    "receiptURL": "https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json",
+    "cdnURL": "https://edge.forgecdn.net/files/10265/319/OpenMapExploration-v0.2.0-forever.zip",
+    "cdnHTTPStatus": 200,
+    "cdnAvailabilityVerified": true,
+    "requiredDependency": {
+      "slug": "openmap",
+      "projectID": 1735937,
+      "type": "requiredDependency",
+      "submissionMetadataVerified": true,
+      "portalConfigurationVerified": false
+    }
+  },
+  "game": {
+    "name": "World of Warcraft",
+    "flavor": "Forever",
+    "versionName": "1.60.1",
+    "interface": 16001,
+    "gameVersionID": 17053,
+    "gameVersionTypeID": 88568,
+    "numericMappingVerified": true
+  },
+  "artifact": {
+    "path": "dist/OpenMapExploration-v0.2.0-forever.zip",
+    "filename": "OpenMapExploration-v0.2.0-forever.zip",
+    "bytes": 27071,
+    "sha256": "0f4d96a2241e6398e038a2bfc121b495847a8be6f7eab46b5c85c44d961b2887",
+    "memberCount": 6,
+    "allMembersMatchSource": true,
+    "githubAndCurseForgeBytesMatch": true,
+    "state": "uploaded-verified",
+    "verifiedAtUTC": "2026-12-13T02:00:23.810612+00:00",
+    "verificationRecordPath": ".research/0.2.0-distribution-verification.json"
+  },
+  "validation": {
+    "luaCasesPassed": 111,
+    "pythonCasesPassed": 31,
+    "luaFilesCompiled": 10,
+    "bashWorkflowBlocksChecked": 7,
+    "nativeOutlinedRegionsChecked": 548,
+    "nativeMembershipSamplesChecked": 526628,
+    "fullManualMatrixCompleted": false,
+    "newShadingVisualCheckCompleted": false
+  },
+  "localInstall": {
+    "matchesPublishedArchive": true,
+    "backupPath": ".research/install-backups/release-0.2.0-20261213T015824Z/"
+  },
+  "notes": [
+    "Shade unexplored areas is directly below Show places to explore, followed by marker hiding and border opacity.",
+    "The official workflow ZIP is the distribution identity; a local development ZIP may have different compression bytes while matching all source members.",
+    "The upload receipt and byte-identical CDN download confirm API acceptance; new-file moderation and public listing status were not verified.",
+    "The CurseForge project public page was accessible and still listed 0.1.0 when checked; browser access to the author portal was unavailable.",
+    "Published v0.1.0 archives and tags remain unchanged."
+  ]
+}

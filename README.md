@@ -4,7 +4,7 @@
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
 
-**Release preparation:** **0.2.0** targets Forever interface `16001` and **OpenMap v0.8.18**. GitHub release creation and CurseForge distribution are pending completion of the release workflow. The earlier [0.1.0 release](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0) remains available; its historical upload receipt is recorded in [the release ledger](docs/releases/0.1.0.json).
+**Version:** **[0.2.0](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0)** is published for Forever interface `16001` and **OpenMap v0.8.18**. The same ZIP was uploaded to CurseForge as **Release file 10265319** for **1.60.1**, confirmed by the [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json). At verification, the public CurseForge project still listed 0.1.0; the new file's public listing and moderation status were not yet confirmed.
 
 Version 0.2.0 adds quieter gray boundaries at 40% opacity by default, a native-style **Area border opacity** slider, gold hover highlighting and optional translucent polygon shading. The user confirmed the earlier addon and opacity adjustment in limited client checks; the new fill and final menu arrangement still need the [manual client checks](docs/testing.md).
 
@@ -20,7 +20,7 @@ Version 0.2.0 adds quieter gray boundaries at 40% opacity by default, a native-s
 ## Install and use
 
 1. Install the Forever build of **OpenMap v0.8.18** separately.
-2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
+2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
 3. Restart the client and enable **OpenMap Exploration** at character selection.
 4. In OpenMap's menu, open **Look > Unexplored areas** and enable OpenMap's **Show places to explore**.
 5. **Shade unexplored areas** sits directly below **Show places to explore**. It starts off; enable it for a subtle dark gray fill inside the achievement outlines. Holes and gaps stay clear, and the fill disappears as areas are discovered. It also works with native markers visible. OpenMap's existing **Darken unexplored areas** setting controls terrain shading separately.
@@ -53,7 +53,7 @@ Branch and pull-request CI validates Lua, behavior, manifest and ZIP contents. V
 
 Source and bug reports: [brandonhenness/OpenMapExploration on GitHub](https://github.com/brandonhenness/OpenMapExploration).
 
-The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. The earlier 0.1.0 upload is preserved in [its file receipt](https://authors.curseforge.com/#/projects/1868632/files/10234952). GitHub release automation validates the exact archive before CurseForge upload and records a confirmed file ID. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
+The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. Version 0.2.0 is uploaded as **Release file 10265319**; see [its release ledger](docs/releases/0.2.0.json) for the source tag, checksum and confirmed receipt. The GitHub and CurseForge CDN downloads were verified byte-identical. The public project was accessible but still listed 0.1.0 when checked, so the new file's public listing remains unconfirmed. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
 
 When reporting a bug, include the Forever interface/build, OpenMap and companion versions, locale, zone, zoom level, the three companion settings, other map addons, reproducible steps and the first Lua error if any. Attach an actual screenshot where it helps. See the [testing guide](docs/testing.md) for expected behavior.
 

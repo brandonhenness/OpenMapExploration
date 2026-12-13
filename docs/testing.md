@@ -6,7 +6,7 @@ The installed Forever OpenMap **v0.8.18** manifest was inspected on **2026-12-11
 
 Version **0.1.0-alpha.2** addresses the heading with a checked private menu adapter: the same native checkbox is placed below **Show places to explore** in the existing section. The user subsequently reported that the revised build was good and authorized CurseForge publication. This confirms the general appearance and setting placement; detailed scrolling, resizing, combat, tooltip and compatibility checks remain pending. See the [integration notes](openmap-integration.md) for the private contracts and separate-section fallback.
 
-The **0.2.0** release preparation uses gray boundaries at default alpha `0.4` and native gold at alpha `0.9` for the hovered area, controlled by the existing **Hide exploration markers** setting. **Area border opacity** adjusts idle borders from 0–100% in 1% steps in the menu and native options, with an account-wide saved preference. The user's screenshot confirmed the earlier slider rendered at 40% and their report confirmed adjustment worked; its style differed from OpenMap's existing controls. The revised style uses `MinimalSliderWithSteppersTemplate` when available, matching OpenMap's thumb, arrows, icon, fonts, spacing and gold percentage, with a standard WoW fallback. That style change still needs a fresh client visual check; detailed slider interaction and hover checks remain pending.
+The published **0.2.0** release uses gray boundaries at default alpha `0.4` and native gold at alpha `0.9` for the hovered area, controlled by the existing **Hide exploration markers** setting. **Area border opacity** adjusts idle borders from 0–100% in 1% steps in the menu and native options, with an account-wide saved preference. The user's screenshot confirmed the earlier slider rendered at 40% and their report confirmed adjustment worked; its style differed from OpenMap's existing controls. The revised style uses `MinimalSliderWithSteppersTemplate` when available, matching OpenMap's thumb, arrows, icon, fonts, spacing and gold percentage, with a standard WoW fallback. That style change still needs a fresh client visual check; detailed slider interaction and hover checks remain pending.
 
 The optional **Shade unexplored areas** change adds an account-wide checkbox,
 off by default, directly below **Show places to explore** and in native options.
@@ -19,6 +19,8 @@ Client fill appearance, clipping, seams, interaction and combat checks remain
 pending; previous slider validation does not cover the new renderer.
 
 ## Automated checks
+
+Stable **0.2.0** passed **111 Lua cases** and **31 Python cases**, compilation of all **10 Lua files**, syntax checks for all **7 Bash workflow blocks**, and manifest/ZIP validation. [Hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053836952) and the [release distribution workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053909686) completed successfully. The [authenticated CurseForge preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143) also passed. These results remain separate from the pending manual client checks.
 
 The stable **0.1.0** preparation retained the client-confirmed alpha.2 runtime and added published-release workflow validation. Its checks passed **66 Lua cases** and **30 Python cases**; all **8 Lua files** compiled. The first public GitHub CI run also passed: [run 48914128680](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914128680). These historical counts precede the 0.2.0 changes.
 
@@ -100,7 +102,7 @@ Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract
 
 ## Validation record
 
-For **0.2.0** release preparation on **2026-12-12**, **111 Lua cases and 31 Python cases passed**, all **10 Lua files** compiled under Lua 5.1, all **7 Bash workflow blocks** passed syntax checks, and manifest/ZIP validation plus `git diff --check` passed. The menu and native options put shading directly below **Show places to explore**. The authenticated [CurseForge preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143) passed against the live approved Forever mapping. Hosted CI and final publication receipts will be recorded after distribution. These are offline checks and do not complete the manual client matrix.
+For stable **0.2.0** on **2026-12-12**, **111 Lua cases and 31 Python cases passed**, all **10 Lua files** compiled under Lua 5.1, all **7 Bash workflow blocks** passed syntax checks, and manifest/ZIP validation plus `git diff --check` passed. The menu and native options put shading directly below **Show places to explore**. The authenticated [CurseForge preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143), [hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053836952) and [release validation/publication](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053909686) completed successfully. These are offline checks and do not complete the manual client matrix.
 
 For **optional polygon shading** on **2026-12-12**, **110 Lua cases passed, 0 failed**, including 15 geometry/rendering cases and native exploration/menu smoke tests. All **10 Lua files** compiled under Lua 5.1; **30 Python tests**, manifest/ZIP validation and `git diff --check` passed. Checks include concavities, holes, nested islands, disconnected areas, partial rendering failures, saved settings, independent native dots, visibility, discovery, pooling and native checkbox layout.
 
@@ -159,3 +161,12 @@ Verification was recorded at `2026-12-12T02:20:26.662684Z` in
 `.research/0.1.0-distribution-verification.json`. See the
 [stable release ledger](releases/0.1.0.json). These distribution checks do not
 complete the pending manual client matrix.
+
+
+## Stable 0.2.0 distribution
+
+Source commit `08a1e9c074f4f7acee245db170a73604c187e3cc`, tag **v0.2.0**, is the exact source of [GitHub Release 480008853](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0). It was published as a regular release (`draft=false`, `prerelease=false`) at `2026-12-13T01:59:26Z`, on **December 12, 2026** in America/Los_Angeles.
+
+The distribution workflow confirmed CurseForge **file 10265319**, project **1868632**, channel **Release**, for Forever **1.60.1**. Its [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json) records acceptance. Both the GitHub archive and CurseForge CDN download returned HTTP 200 and matched byte-for-byte: **27,071 bytes**, **six members**, SHA-256 `0f4d96a2241e6398e038a2bfc121b495847a8be6f7eab46b5c85c44d961b2887`. Every archive member matched the tagged source.
+
+The exact official six-file package was installed after backing up the previous files under `.research/install-backups/release-0.2.0-20261213T015824Z/`. See [the release ledger](releases/0.2.0.json) for the immutable source and artifact identity. The public CurseForge project was accessible but still listed 0.1.0 when checked; the new file's public listing and moderation status were not verified. Upload acceptance and matching CDN bytes do not establish moderation approval. Detailed new fill rendering, final menu arrangement, combat and performance checks remain pending.
