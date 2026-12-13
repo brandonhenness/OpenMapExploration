@@ -18,6 +18,12 @@ and is separate from OpenMap's **Darken unexplored areas** terrain setting.
 Client fill appearance, clipping, seams, interaction and combat checks remain
 pending; previous slider validation does not cover the new renderer.
 
+The unreleased development source adds **Area shading opacity** directly below
+the shading checkbox, before marker hiding. It defaults to 16%, saves account-wide,
+and updates fills immediately from 0–100% in 1% steps independently of border
+opacity. Hover uses 1.25 times the selected alpha, capped at 100%; 0% stays
+transparent. Both opacity sliders use the same native control style.
+
 ## Automated checks
 
 Stable **0.2.0** passed **111 Lua cases** and **31 Python cases**, compilation of all **10 Lua files**, syntax checks for all **7 Bash workflow blocks**, and manifest/ZIP validation. [Hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053836952) and the [release distribution workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053909686) completed successfully. The [authenticated CurseForge preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143) also passed. These results remain separate from the pending manual client checks.
@@ -70,10 +76,11 @@ Every specific row below remains **pending** until someone records that check in
 
 | Check | Procedure and expected result | Status |
 | --- | --- | --- |
-| Defaults and settings location | On fresh companion SavedVariables, enable native Show places to explore. The existing Unexplored areas section shows Shade unexplored areas unchecked directly below it, then Hide exploration markers checked and Area border opacity at 40%. Verify there is no empty duplicate heading, and check all three native options entries. | Pending |
+| Defaults and settings location | On fresh companion SavedVariables, enable native Show places to explore. The existing Unexplored areas section shows Shade unexplored areas unchecked directly below it, Area shading opacity at 16%, Hide exploration markers checked, then Area border opacity at 40%. Verify there is no empty duplicate heading, and check all four native options entries. | Pending |
 | Opacity slider | Drag Area border opacity from 0% through intermediate values to 100% in both the menu and native options. Idle borders update immediately, the displayed percentages stay synchronized, and hover highlights remain at 90%. Turn either exploration setting off and verify the slider disables. | Pending |
-| Slider appearance | Compare Area border opacity with OpenMap's existing sliders: native bronze diamond thumb and stepper arrows, matching icon size, fonts, spacing and gold percentage. Verify arrow clicks adjust by 1%, and check the standard fallback in a client fixture without the native template. | Pending |
-| Menu layout and scrolling | Resize the menu narrow/wide and short/tall, switch tabs repeatedly, change a checkbox and add/remove a favorite. Both companion checkboxes and the slider remain beside native exploration, labels do not overlap, and the full content scrolls correctly. The controls hide outside Look. | Pending |
+| Shading opacity slider | Enable shading and drag Area shading opacity from 0% through intermediate values to 100% in the menu and native options. Fill changes immediately while border opacity stays unchanged. Hover remains transparent at 0%, becomes slightly stronger gold at intermediate values, and never exceeds 100%. Turn shading or native exploration off and verify only the relevant slider disables; marker hiding does not disable shading opacity. | Pending |
+| Slider appearance | Compare both companion opacity sliders with OpenMap's existing sliders: native bronze diamond thumb and stepper arrows, matching icon size, fonts, spacing and gold percentage. Verify arrow clicks adjust by 1%, and check the standard fallback in a client fixture without the native template. | Pending |
+| Menu layout and scrolling | Resize the menu narrow/wide and short/tall, switch tabs repeatedly, change a checkbox and add/remove a favorite. Both companion checkboxes and sliders remain beside native exploration, labels do not overlap, and the full content scrolls correctly. The controls hide outside Look. | Pending |
 | Polygon shading | Enable Shade unexplored areas. Dark gray fill follows the actual outlined areas, including concave edges and multiple islands; holes and gaps remain clear. Hover with marker hiding enabled to highlight the selected fill gold, then exit. Test with marker hiding off: fill remains and native dots retain their tooltips. The border opacity slider continues to affect borders only. | Pending |
 | Shading lifecycle and rendering | Toggle shading off/on, pan and zoom repeatedly, resize the map, change UI scale and cross neighboring zones. Check fill alignment, shared edges, seams and viewport clipping. Close/reopen the map and discover a shaded area; no old fill remains. Compare responsiveness with shading off. | Pending |
 | Multiple zones | Test at least three zones with unexplored locations, including an irregular coastal area. Idle outlines are gray at the selected opacity (default alpha 0.4), preserving native shape, thickness and location; the hovered area's full boundary highlights gold (alpha 0.9). | Pending |
@@ -92,7 +99,7 @@ Every specific row below remains **pending** until someone records that check in
 | Native setting off | Disable Show places to explore while hovering a shaded area. Outlines, fill, markers and companion tooltip disappear. Re-enable it and verify correct fresh behavior. | Pending |
 | Companion setting off | Toggle Hide exploration markers while hovering. Native dots, dot tooltip regions and original gold outline opacity return immediately; area hover stops. Re-enable it and verify gray idle outlines and gold hover. Repeat several times. | Pending |
 | Map lifecycle | Repeatedly close/open the map in an area and outside it. No retained tooltip, stuck gold highlight, invisible mouse region or duplicate settings entry. | Pending |
-| Sessions and characters | Change marker hiding, opacity and shading, reload, relog and switch characters. All account-wide preferences persist without changing native preferences. Upgrading the earlier fixed-opacity build starts at 40%; an explicit saved opacity, including 25%, remains selected. Shading starts off without a saved preference. | Pending |
+| Sessions and characters | Change marker hiding, both opacities and shading, reload, relog and switch characters. All account-wide preferences persist without changing native preferences. Upgrading the earlier fixed-opacity build starts border opacity at 40%; an explicit saved opacity, including 25%, remains selected. Shading starts off and its opacity starts at 16% without saved preferences. | Pending |
 | Disable/uninstall | Disable the companion and reload; repeat after removing its folder. Ordinary OpenMap dots, tooltips and outline styling return without edits to OpenMap. | Pending |
 | Unsupported dependency | Use a development fixture or separate test installation for missing/incompatible OpenMap or changed line/shading contracts. Native exploration remains usable; failed shading clears its fill without disabling ordinary markers or borders, and no repetitive errors appear. | Pending |
 
@@ -101,6 +108,21 @@ Every specific row below remains **pending** until someone records that check in
 Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+For the unreleased **shading opacity slider** on **2026-12-12**, **120 Lua cases
+and 31 Python cases passed**, all **10 Lua files** compiled under Lua 5.1, and
+manifest/ZIP validation passed. The Lua run included the installed native
+exploration and menu sources. Coverage includes independent saved opacities,
+live fill updates without rebuilding geometry, transparent hover at 0%, capped
+hover alpha, native steppers, fallback controls, disabled states and wrapped
+menu layout with both sliders. Client appearance remains pending after `/reload`.
+
+The six-file development ZIP SHA-256 is
+`ffdcfe4f25fa60603373b5919468a7e5ca2e8274ab09c10a6b958488ae455828`.
+The four installed runtime Lua files were backed up under
+`.research/install-backups/shading-opacity-20261213T031309Z/`, updated and
+hash-verified against the workspace. The published 0.2.0 package remains the
+previous release.
 
 On **2026-12-12**, the prepared [CurseForge description](curseforge-description.md) was published through the existing author session. The portal confirmed **Changes saved successfully**; reloading retained the 0.2.0 content, properly rendered headings and lists. The refreshed public project page showed the new description and **0.2.0 / file 10265319** as the main Release for Forever. The README and release ledger now record public availability. This documentation check does not establish in-game rendering results.
 

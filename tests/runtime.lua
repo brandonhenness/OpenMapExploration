@@ -285,6 +285,8 @@ return function(test, equal)
     test("shading starts off and registers beside the existing exploration setting", function()
         withRuntime(function(state)
             equal(OpenMapExplorationDB.shadeAreas, false)
+            equal(OpenMapExplorationDB.shadeOpacity, 0.16)
+            equal(state.ns.adapter.getShadeOpacity(), 0.16)
             equal(state.shadeToggle.id, "shadeAreas")
             equal(state.shadeToggle.label, "Shade unexplored areas")
             equal(state.shadeToggle.tab, "look")
@@ -327,8 +329,9 @@ return function(test, equal)
             local record = adapter.sets[set].records[1]
             equal(adapter.shading.records[record].shown, true)
             equal(adapter.shading.records[record].highlighted, false)
+            equal(adapter.shading.records[record].textures[1].color[4], 0.35)
             color(set.lines, 1, 0.82, 0.25, 0.55)
-        end, { saved = { shadeAreas = true, hideMarkers = false } })
+        end, { saved = { shadeAreas = true, hideMarkers = false, shadeOpacity = 0.35 } })
     end)
 
     test("shading follows hover exit, native visibility and map closure", function()
@@ -411,6 +414,90 @@ return function(test, equal)
             equal(OpenMapExplorationDB.outlineOpacity, 0.4)
             equal(state.ns.adapter.getOpacity(), 0.4)
         end, { saved = { hideMarkers = true } })
+    end)
+
+    test("saved shading opacity is normalized without changing other preferences", function()
+        for _, entry in ipairs({ { "bad", 0.16 }, { 0 / 0, 0.16 }, { math.huge, 0.16 },
+            { -math.huge, 0.16 }, { false, 0.16 }, { -1, 0 }, { 2, 1 }, { 0.426, 0.43 }, { 0, 0 } }) do
+            withRuntime(function(state)
+                equal(state.ns.adapter.getShadeOpacity(), entry[2])
+                equal(OpenMapExplorationDB.shadeOpacity, entry[2])
+                equal(OpenMapExplorationDB.outlineOpacity, 0.61)
+                equal(OpenMapExplorationDB.hideMarkers, false)
+                equal(OpenMapExplorationDB.keep, 12)
+            end, { saved = { shadeOpacity = entry[1], outlineOpacity = 0.61, hideMarkers = false, keep = 12 } })
+        end
+    end)
+
+    test("shading opacity changes existing fills live independently of border opacity", function()
+        withRuntime(function(state)
+            state.cursorX, state.cursorY = 0.8, 0.8
+            local _, set = state:Build({ square })
+            local adapter = state.ns.adapter
+            local record = adapter.sets[set].records[1]
+            local fill = adapter.shading.records[record]
+            local texture, quads = fill.textures[1], fill.quads
+            local option = state.mod:Options().openMapExplorationShadeOpacity
+            local saved, refreshes = OpenMapExplorationDB, state.menuRefreshes
+            local sliderRefreshes = 0
+            adapter.refreshShadeOpacitySlider = function() sliderRefreshes = sliderRefreshes + 1 end
+            option.set(nil, 0.4)
+            equal(OpenMapExplorationDB, saved)
+            equal(saved.shadeOpacity, 0.4)
+            equal(option.get(), 0.4)
+            equal(texture.color[4], 0.4)
+            equal(sliderRefreshes, 1)
+            equal(state.menuRefreshes, refreshes, "dragging must not rebuild the native menu")
+            color(set.lines, 0.65, 0.65, 0.65, 0.4)
+            state.cursorX, state.cursorY = 0.2, 0.2
+            state:Tick()
+            equal(texture.color[4], 0.5)
+            option.set(nil, 0)
+            equal(texture.color[4], 0)
+            color(set.lines, 1, 0.82, 0.25, 0.9)
+            option.set(nil, 1)
+            equal(texture.color[4], 1)
+            state.toggle.set(false)
+            option.set(nil, 0.36)
+            equal(texture.color[4], 0.36)
+            color(set.lines, 1, 0.82, 0.25, 0.55)
+            equal(fill.textures[1], texture)
+            equal(fill.quads, quads)
+            equal(saved.outlineOpacity, 0.4)
+            state.shadeToggle.set(false)
+            equal(fill.shown, false)
+            option.set(nil, 0.25)
+            equal(fill.shown, false)
+            state.shadeToggle.set(true)
+            equal(fill.shown, true)
+            equal(texture.color[4], 0.25)
+        end, { saved = { shadeAreas = true } })
+    end)
+
+    test("shading opacity range follows shading and native availability independently of marker hiding", function()
+        withRuntime(function(state)
+            local options = state.mod:Options()
+            local option = options.openMapExplorationShadeOpacity
+            equal(option.type, "range")
+            equal(option.name, "Area shading opacity")
+            equal(option.min, 0)
+            equal(option.max, 1)
+            equal(option.step, 0.01)
+            equal(option.isPercent, true)
+            equal(option.order > options.openMapExplorationShadeAreas.order, true)
+            equal(option.order < options.openMapExplorationHideMarkers.order, true)
+            equal(option.disabled(), true)
+            state.shadeToggle.set(true)
+            equal(option.disabled(), false)
+            state.toggle.set(false)
+            equal(option.disabled(), false)
+            state.mod.db.explore = false
+            equal(option.disabled(), true)
+            state.mod.db.explore = true
+            equal(option.disabled(), false)
+            state.ns.adapter.shadingFailed = true
+            equal(option.disabled(), true)
+        end)
     end)
 
     test("saved opacity is retained and applied to idle borders", function()

@@ -42,6 +42,8 @@ after the native `explore` row. Public registration remains responsible for its
 state, native styling, clicks and favorite identity. Version **0.2.0** orders the
 section as `explore`, `ext.OpenMapExploration.shadeAreas`,
 `ext.OpenMapExploration.hideMarkers`, then the opacity slider.
+Version **0.2.1** adds **Area shading opacity** immediately after the shading
+checkbox, before marker hiding. The 0.2.0 archive has fixed shading opacity.
 
 `OpenMapMenu.lua` locates only the named `OpenMapMenu` and the menu's checked
 checklist/scroll references. It identifies rows by their stable ids (`explore`,
@@ -63,12 +65,13 @@ alongside exploration internals for a new OpenMap version.
 The public spec also has no description field or slider registration, and does
 **not** register a native options-panel entry. The companion wraps the exported
 private `worldmap:Options()` factory to add its own independent toggles and
-**Area border opacity** percentage range after `explore` (native order 23.57).
+**Area shading opacity** and **Area border opacity** percentage ranges after
+`explore` (native order 23.57).
 All entries include descriptions. It returns OpenMap's original options
 unchanged apart from the addon-owned keys. The menu adapter places a native
-WoW slider directly below the marker-hiding checkbox and includes its height in the
-checked layout and scroll calculations. It hides the slider on other tabs or
-if menu compatibility validation fails; the native options range remains the
+WoW slider directly below each corresponding checkbox and includes both heights
+in the checked layout and scroll calculations. It hides the sliders on other tabs or
+if menu compatibility validation fails; the native options ranges remain the
 fallback. No independent settings panel, slash command, or minimap button is
 created. When available, `MinimalSliderWithSteppersTemplate` supplies the same
 bronze diamond thumb and stepper arrows as OpenMap's existing sliders. The row
@@ -81,6 +84,14 @@ section and native options. Its account-wide saved key is
 `OpenMapExplorationDB.shadeAreas`, defaulting to `false`. It is independent of
 marker hiding and does not change OpenMap's existing **Darken unexplored areas**
 terrain setting. The border opacity slider continues to control borders only.
+
+The shading opacity range is `0..1` in `0.01` steps, displayed as `0–100%`, with
+the account-wide saved key `OpenMapExplorationDB.shadeOpacity`. Its default is
+`0.16` when absent or invalid, preserving the earlier fill appearance. Changes
+update existing fill textures immediately without rebuilding polygon geometry.
+The slider is disabled when shading or OpenMap's exploration layer is off, or
+when the optional shading renderer has failed; it remains independent of marker
+hiding. A zero value keeps the fill transparent, including while hovered.
 
 The opacity range is `0..1` in `0.01` steps, displayed as `0–100%`. Its saved key
 is `OpenMapExplorationDB.outlineOpacity`, defaulting to `0.4` when absent or
@@ -144,8 +155,9 @@ appearance still requires a client visual check.
 `OpenMapShade.lua` decomposes the captured paths into horizontal trapezoids with
 one even/odd sweep across all loops. Concavities, enclosed holes and disconnected
 islands keep the same meaning as geographical hover. The fill is dark gray
-`(0.1, 0.1, 0.1, 0.16)` while idle and gold `(1, 0.82, 0.25, 0.20)` during the
-existing area-hover highlight. With marker hiding off, shading still works while
+`(0.1, 0.1, 0.1)` at the saved shading opacity while idle, and gold
+`(1, 0.82, 0.25)` at `min(1, opacity * 1.25)` during the existing area-hover
+highlight. Defaults preserve idle alpha `0.16` and hover alpha `0.20`. With marker hiding off, shading still works while
 native dots and their interactions remain available.
 
 The optional renderer checks `MapStitch.Root`, `Size`, `NewFrame`, `PlaceWorld`,
@@ -185,8 +197,8 @@ These exported internals are **not** promised by `OpenMapAPI`:
 | Native Line `GetVertexColor`, `SetVertexColor` and ordered membership in `set.lines` | Save and restore native RGBA while styling only the captured exploration boundaries |
 | `MapStitch.Root`, `Size`, `NewFrame`, `PlaceWorld`, `UnplaceWorld`, `artTop`; native Texture `SetVertexOffset` | Place optional polygon fills in the scaled map layer and clean them up without intercepting input |
 | Pin `area`, `mapID`, scripts, alpha/mouse state | Transfer native tooltip behavior and reversibly suppress only the individual pin |
-| `worldmap:Options()`, `NotifyOptions` | Add the companion's toggles and opacity range to OpenMap's existing fallback options |
-| `worldmap:SetupPanel()`, named `OpenMapMenu`, native checklist `heads`/`boxes`, row ids and measured hit heights | Place the companion's marker checkbox, opacity slider and shading checkbox beside native exploration |
+| `worldmap:Options()`, `NotifyOptions` | Add the companion's toggles and opacity ranges to OpenMap's existing fallback options |
+| `worldmap:SetupPanel()`, named `OpenMapMenu`, native checklist `heads`/`boxes`, row ids and measured hit heights | Place the companion's marker and shading checkboxes and their opacity sliders beside native exploration |
 | Native checklist height and scroll-frame completion calls, content frame and scrollbar | Reapply checked placement after native layout changes and keep scrolling accurate |
 | `IsPainting`, `IsSketching`, `PinMode`, `OwnCanvas`, `instanceWorldHidden` | Yield to drawing, placement, combat view, and instance overlays |
 

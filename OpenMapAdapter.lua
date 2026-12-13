@@ -6,6 +6,7 @@ ns.Adapter = Adapter
 local QUIET_COLOR = { 0.65, 0.65, 0.65 }
 local HOVER_ALPHA = 0.9
 Adapter.DEFAULT_OPACITY = 0.4
+Adapter.DEFAULT_SHADE_OPACITY = 0.16
 
 local function finite(n)
     return type(n) == "number" and not (issecretvalue and issecretvalue(n))
@@ -77,7 +78,7 @@ function Adapter:StyleShade(record, highlight)
     end
     if self.shading then
         local method = shown and self.shading.Show or self.shading.Hide
-        local ok, reason = pcall(method, self.shading, record, highlight)
+        local ok, reason = pcall(method, self.shading, record, highlight, self.getShadeOpacity())
         if not ok then self:FailShading(reason) end
     end
 end
@@ -296,7 +297,7 @@ function Adapter:Hover()
     end
 end
 
-function Adapter:Install(getEnabled, getOpacity, getShading)
+function Adapter:Install(getEnabled, getOpacity, getShading, getShadeOpacity)
     if self.installed then return not self.failed, self.reason end
     local api, upstream = self.api, self.upstream
     if type(api) ~= "table" or api.major ~= 1 or api.version ~= 7 or type(upstream) ~= "table"
@@ -332,6 +333,7 @@ function Adapter:Install(getEnabled, getOpacity, getShading)
     self.mod, self.S, self.getEnabled, self.installed = mod, S, getEnabled, true
     self.getOpacity = getOpacity or function() return Adapter.DEFAULT_OPACITY end
     self.getShading = getShading or function() return false end
+    self.getShadeOpacity = getShadeOpacity or function() return Adapter.DEFAULT_SHADE_OPACITY end
     for key, mapID in pairs(keys) do
         local set = S.GetPinSet(key)
         if set then self.sets[set] = { mapID = mapID, records = {}, pending = {}, pendingLines = {} } end

@@ -186,12 +186,18 @@ return function(test, equal)
         module("OpenMapExploration", ns)
         local adapter = { installed = true, failed = false, mod = env.mod,
             upstream = { Client = "Forever", version = "v0.8.18", L = setmetatable({}, { __index = function(_, key) return key end }) } }
-        env.opacity, env.enabled = 0.4, true
+        env.opacity, env.shadeOpacity, env.enabled = 0.4, 0.16, true
         adapter.getEnabled = function() return env.enabled end
+        adapter.getShading = function() return env.shade end
         adapter.getOpacity = function() return env.opacity end
         adapter.setOpacity = function(value)
             env.opacity = value
             if adapter.refreshOpacitySlider then adapter.refreshOpacitySlider() end
+        end
+        adapter.getShadeOpacity = function() return env.shadeOpacity end
+        adapter.setShadeOpacity = function(value)
+            env.shadeOpacity = value
+            if adapter.refreshShadeOpacitySlider then adapter.refreshShadeOpacitySlider() end
         end
         ns.Menu.Install(adapter)
         env.adapter = adapter
@@ -213,7 +219,15 @@ return function(test, equal)
             local _, _, _, shadeX, shadeY = shade:GetPoint(1)
             equal(shadeX, nx, "Shading shares the exploration column")
             equal(shadeY, ny - native.hit:GetHeight(), "Shading immediately follows native exploration")
-            equal(oy, shadeY - shade.hit:GetHeight(), "Marker hiding follows the complete shading row")
+            local shadeSlider = self.adapter.shadeOpacitySlider
+            equal(shadeSlider:IsShown(), true)
+            local _, _, _, shadeSliderX, shadeSliderY = shadeSlider:GetPoint(1)
+            equal(shadeSliderX, nx, "Shading opacity shares the exploration column")
+            equal(shadeSlider:GetWidth(), self.COL)
+            equal(shadeSliderY, shadeY + 1 - shade.hit:GetHeight() - 4,
+                "Shading opacity follows the full wrapped shading checkbox")
+            equal(oy, shadeY - shade.hit:GetHeight() - shadeSlider:GetHeight() - 4,
+                "Marker hiding follows the complete shading opacity row")
             local _, _, _, _, sy = own.star:GetPoint(1)
             equal(sy, oy - 3, "Favorite star follows the moved checkbox")
             local slider = self.adapter.opacitySlider
@@ -290,6 +304,7 @@ return function(test, equal)
         equal(env:Find("ext.OpenMapExploration.hideMarkers"), nil)
         equal(env:Find("ext.OpenMapExploration.shadeAreas"), nil)
         equal(env.adapter.opacitySlider:IsShown(), false)
+        equal(env.adapter.shadeOpacitySlider:IsShown(), false)
         env.mod.db.menuTab = "look"
         env.Fill()
         env:AssertMerged()
@@ -358,5 +373,33 @@ return function(test, equal)
         env.COL = 516
         env.Fill()
         env:AssertMerged()
+    end)
+    test("native Panel shading opacity keeps independent value through wrapped layout changes", function()
+        local env = fixture({ column = 164, height = 310 })
+        env.shade = true
+        env.Fill()
+        env:AssertMerged()
+        local row = env.adapter.shadeOpacitySlider
+        local narrowHeight = row:GetHeight()
+        equal(narrowHeight > 46, true, "Shading opacity label wraps above the track")
+        equal(row.minimal.rightLabel, "16%")
+        equal(row.slider.enabled, true)
+        row.minimal:Step(1)
+        equal(env.shadeOpacity, 0.17)
+        equal(env.opacity, 0.4)
+        equal(row.minimal.rightLabel, "17%")
+        env.enabled = false
+        env.COL = 516
+        env.Fill()
+        env:AssertMerged()
+        equal(row.slider.enabled, true, "Shading opacity remains usable with native markers shown")
+        equal(row:GetHeight() < narrowHeight, true)
+        equal(row.slider:GetValue(), 0.17)
+        env.shadeOpacity = 0.65
+        env.adapter.refreshShadeOpacitySlider()
+        equal(row.minimal.rightLabel, "65%")
+        env.shade = false
+        env.Fill()
+        equal(row.slider.enabled, false)
     end)
 end

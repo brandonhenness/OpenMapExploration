@@ -10,13 +10,14 @@ Explore the outlined area, without another yellow dot on the map.
 - Gray borders default to 40% opacity and highlight gold when hovered.
 - Adjust **Area border opacity** with a saved 0–100% slider that matches OpenMap's native controls.
 - Enable **Shade unexplored areas** for a subtle fill inside the outlines. Holes and gaps remain clear; shading starts off.
+- Adjust **Area shading opacity** separately from borders with a saved native-style 0–100% slider, defaulting to 16%. Changes apply immediately; 0% remains transparent even when hovered.
 - Keep OpenMap's original location names, achievement progress and zoomed-out exploration summaries.
 - Turn **Hide exploration markers** off to immediately restore native dots, their tooltips and original border styling. Shading can remain enabled independently.
 - Account-wide settings, without a separate window, minimap button or exploration database.
 
 ## Required addon
 
-Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.2.0** supports **OpenMap v0.8.18** and Forever interface **16001**. Other OpenMap releases retain their original exploration behavior until compatibility has been reviewed.
+Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.2.1** supports **OpenMap v0.8.18** and Forever interface **16001**. Other OpenMap releases retain their original exploration behavior until compatibility has been reviewed.
 
 ## How to use
 
@@ -24,10 +25,11 @@ Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons
 2. Open OpenMap's menu and select **Look > Unexplored areas**.
 3. Enable OpenMap's **Show places to explore**.
 4. **Shade unexplored areas** sits directly below it. Enable this optional fill if desired.
-5. **Hide exploration markers** follows and starts enabled. Hover inside an outlined area for the native exploration tooltip and gold highlight.
-6. Adjust **Area border opacity** beneath that checkbox. It defaults to 40% and applies immediately; existing saved values are retained.
+5. Adjust **Area shading opacity** directly below the shading checkbox. It defaults to 16%, applies immediately in 1% steps, and works independently of marker hiding and border opacity. Hovering uses a gold fill at 1.25 times the chosen opacity, capped at 100%; 0% stays transparent.
+6. **Hide exploration markers** follows and starts enabled. Hover inside an outlined area for the native exploration tooltip and gold highlight.
+7. Adjust **Area border opacity** beneath that checkbox. It defaults to 40% and applies immediately; existing saved values are retained.
 
-All three preferences persist across sessions and characters and are also available in OpenMap's native options. Polygon shading follows exploration visibility and disappears when an area is discovered. OpenMap's **Darken unexplored areas** terrain effect is a separate setting.
+All four preferences persist across sessions and characters and are also available in OpenMap's native options. Polygon shading follows exploration visibility and disappears when an area is discovered. OpenMap's **Darken unexplored areas** terrain effect is a separate setting.
 
 ## Compatibility and reporting
 

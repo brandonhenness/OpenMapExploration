@@ -5,8 +5,9 @@ local Shade = {}
 ns.Shade = Shade
 local EPSILON = 1e-12
 local MAX_VERTICES, MAX_QUADS, MAX_SWEEP_WORK = 2048, 8192, 131072
-local IDLE = { 0.1, 0.1, 0.1, 0.16 }
-local HOVER = { 1, 0.82, 0.25, 0.20 }
+local IDLE = { 0.1, 0.1, 0.1 }
+local HOVER = { 1, 0.82, 0.25 }
+Shade.DEFAULT_OPACITY = 0.16
 
 local function finite(value)
     return type(value) == "number" and not (issecretvalue and issecretvalue(value))
@@ -137,7 +138,7 @@ function Shade:Place(texture, quad)
     texture:SetVertexOffset(4, (quad.rightBottom - right) * width, 0)
 end
 
-function Shade:Show(record, highlighted)
+function Shade:Show(record, highlighted, opacity)
     local state = self.records[record]
     if not state then
         state = { quads = Shade.Decompose(record.paths), textures = {}, shown = false }
@@ -145,14 +146,17 @@ function Shade:Show(record, highlighted)
         for i = 1, #state.quads do state.textures[i] = self:Texture() end
     end
     highlighted = highlighted and true or false
-    if state.shown and state.highlighted == highlighted then return end
+    if not finite(opacity) then opacity = Shade.DEFAULT_OPACITY end
+    local alpha = math.max(0, math.min(1, opacity))
+    if highlighted then alpha = math.min(1, alpha * 1.25) end
+    if state.shown and state.highlighted == highlighted and state.alpha == alpha then return end
     local color = highlighted and HOVER or IDLE
     for i, texture in ipairs(state.textures) do
         if not state.shown then self:Place(texture, state.quads[i]) end
-        texture:SetVertexColor(unpack(color))
+        texture:SetVertexColor(color[1], color[2], color[3], alpha)
         texture:Show()
     end
-    state.shown, state.highlighted = true, highlighted
+    state.shown, state.highlighted, state.alpha = true, highlighted, alpha
     self:Frame():Show()
 end
 
