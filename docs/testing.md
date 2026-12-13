@@ -6,9 +6,21 @@ The installed Forever OpenMap **v0.8.18** manifest was inspected on **2026-12-11
 
 Version **0.1.0-alpha.2** addresses the heading with a checked private menu adapter: the same native checkbox is placed below **Show places to explore** in the existing section. The user subsequently reported that the revised build was good and authorized CurseForge publication. This confirms the general appearance and setting placement; detailed scrolling, resizing, combat, tooltip and compatibility checks remain pending. See the [integration notes](openmap-integration.md) for the private contracts and separate-section fallback.
 
+The **0.2.0** release preparation uses gray boundaries at default alpha `0.4` and native gold at alpha `0.9` for the hovered area, controlled by the existing **Hide exploration markers** setting. **Area border opacity** adjusts idle borders from 0–100% in 1% steps in the menu and native options, with an account-wide saved preference. The user's screenshot confirmed the earlier slider rendered at 40% and their report confirmed adjustment worked; its style differed from OpenMap's existing controls. The revised style uses `MinimalSliderWithSteppersTemplate` when available, matching OpenMap's thumb, arrows, icon, fonts, spacing and gold percentage, with a standard WoW fallback. That style change still needs a fresh client visual check; detailed slider interaction and hover checks remain pending.
+
+The optional **Shade unexplored areas** change adds an account-wide checkbox,
+off by default, directly below **Show places to explore** and in native options.
+**Hide exploration markers** and **Area border opacity** follow it. It fills
+the actual unexplored polygons, preserving holes and gaps, independently of
+marker hiding. Idle fill uses dark gray at alpha `0.16`; existing area hover uses
+gold at alpha `0.20`. It follows native exploration visibility, zoom and discovery
+and is separate from OpenMap's **Darken unexplored areas** terrain setting.
+Client fill appearance, clipping, seams, interaction and combat checks remain
+pending; previous slider validation does not cover the new renderer.
+
 ## Automated checks
 
-The stable **0.1.0** preparation retains the client-confirmed alpha.2 runtime and adds published-release workflow validation. The latest checks passed **66 Lua cases** and **30 Python cases**; all **8 Lua files** compile. The first public GitHub CI run also passed: [run 48914128680](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914128680).
+The stable **0.1.0** preparation retained the client-confirmed alpha.2 runtime and added published-release workflow validation. Its checks passed **66 Lua cases** and **30 Python cases**; all **8 Lua files** compiled. The first public GitHub CI run also passed: [run 48914128680](https://github.com/brandonhenness/OpenMapExploration/actions/runs/48914128680). These historical counts precede the 0.2.0 changes.
 
 Run from the repository root with Lua 5.1 and Python 3.10+:
 
@@ -56,33 +68,57 @@ Every specific row below remains **pending** until someone records that check in
 
 | Check | Procedure and expected result | Status |
 | --- | --- | --- |
-| Defaults and settings location | On fresh companion SavedVariables, enable native Show places to explore. Hide exploration markers starts checked directly below it in the existing Unexplored areas section. Verify there is no empty duplicate heading, and check its native options entry. | Pending |
-| Menu layout and scrolling | Resize the menu narrow/wide and short/tall, switch tabs repeatedly, change a checkbox and add/remove a favorite. The companion row remains beside native exploration, labels do not overlap, and the full content scrolls correctly. | Pending |
-| Multiple zones | Test at least three zones with unexplored locations, including an irregular coastal area. Outlines keep their native shape, color, opacity and location. | Pending |
-| Polygon bounds | Hover inside, on the edge and just outside concave boundaries; move across gaps between disjoint loops. Tooltips occur only over the corresponding geographical area. | Pending |
-| Adjacent and overlapping areas | Pan until neighboring zones are visible together. Cross their boundaries and any overlaps slowly; tooltip selection stays stable and uses the correct zone's progress. | Pending |
+| Defaults and settings location | On fresh companion SavedVariables, enable native Show places to explore. The existing Unexplored areas section shows Shade unexplored areas unchecked directly below it, then Hide exploration markers checked and Area border opacity at 40%. Verify there is no empty duplicate heading, and check all three native options entries. | Pending |
+| Opacity slider | Drag Area border opacity from 0% through intermediate values to 100% in both the menu and native options. Idle borders update immediately, the displayed percentages stay synchronized, and hover highlights remain at 90%. Turn either exploration setting off and verify the slider disables. | Pending |
+| Slider appearance | Compare Area border opacity with OpenMap's existing sliders: native bronze diamond thumb and stepper arrows, matching icon size, fonts, spacing and gold percentage. Verify arrow clicks adjust by 1%, and check the standard fallback in a client fixture without the native template. | Pending |
+| Menu layout and scrolling | Resize the menu narrow/wide and short/tall, switch tabs repeatedly, change a checkbox and add/remove a favorite. Both companion checkboxes and the slider remain beside native exploration, labels do not overlap, and the full content scrolls correctly. The controls hide outside Look. | Pending |
+| Polygon shading | Enable Shade unexplored areas. Dark gray fill follows the actual outlined areas, including concave edges and multiple islands; holes and gaps remain clear. Hover with marker hiding enabled to highlight the selected fill gold, then exit. Test with marker hiding off: fill remains and native dots retain their tooltips. The border opacity slider continues to affect borders only. | Pending |
+| Shading lifecycle and rendering | Toggle shading off/on, pan and zoom repeatedly, resize the map, change UI scale and cross neighboring zones. Check fill alignment, shared edges, seams and viewport clipping. Close/reopen the map and discover a shaded area; no old fill remains. Compare responsiveness with shading off. | Pending |
+| Multiple zones | Test at least three zones with unexplored locations, including an irregular coastal area. Idle outlines are gray at the selected opacity (default alpha 0.4), preserving native shape, thickness and location; the hovered area's full boundary highlights gold (alpha 0.9). | Pending |
+| Polygon bounds | Hover inside, on the edge and just outside concave boundaries and holes; move across gaps between disjoint loops. Tooltips and gold highlighting occur only over the corresponding geographical area; all loops return to gray on exit. | Pending |
+| Adjacent and overlapping areas | Pan until neighboring zones are visible together. Cross their boundaries and any overlaps slowly; tooltip selection stays stable and uses the correct zone's progress. Only the selected area highlights; the previous one returns to gray. | Pending |
 | Zoom rules | Test below, at and above the native outline threshold. Zoomed-out count summaries stay present; area hover follows outline visibility. | Pending |
-| Panning and zooming | Move the cursor through areas while repeatedly panning and zooming. No stale tooltip, flicker or visible hitch. Compare responsiveness with the companion disabled. | Pending |
+| Panning and zooming | Move the cursor through areas while repeatedly panning and zooming, including far enough to evict and rebuild a zone. No stale tooltip, stuck gold highlight, flicker or visible hitch. Compare responsiveness with the companion disabled. | Pending |
 | Player and party markers | Place friendly, party and raid markers near/in an unexplored area. Their visibility, clicks and tooltips remain normal and take priority. | Pending |
 | Other map markers | Test player arrow, quests, gathering nodes, flights, boats, dungeons, raids, custom pins and waypoints. Their visuals and interactions remain normal. | Pending |
 | Questie and gatherers | Repeat marker/hover tests with current Forever Questie and a gathering addon, separately and together. | Pending |
 | Map size | Test windowed and maximized maps; move and resize the window, change UI scale and cross neighboring zones. Hover stays aligned. | Pending |
 | Clicks and dragging | Drag through a polygon, click native map actions, place a waypoint and interact with a custom pin. No area frame captures input. | Pending |
-| Drawing | Draw through outlined areas using OpenMap's drawing tools. No exploration tooltip obstructs the drawing and strokes remain normal. | Pending |
-| Combat | Enter combat while the map is open; pan, zoom, inspect markers and discover an area where possible. No blocked action or taint error is introduced. | Pending |
-| Discovery | Discover an outlined location while the map is open, and again while closed. Its outline/area hover disappears and remaining native progress updates on reopening. | Pending |
-| Native setting off | Disable Show places to explore while hovering an area. Outlines, markers and companion tooltip disappear. Re-enable it and verify correct fresh behavior. | Pending |
-| Companion setting off | Toggle Hide exploration markers while hovering. Native dots and dot tooltip regions return immediately; area hover stops. Repeat several times. | Pending |
-| Map lifecycle | Repeatedly close/open the map in an area and outside it. No retained tooltip, invisible mouse region or duplicate settings entry. | Pending |
-| Sessions and characters | Change the setting, reload, relog and switch characters. Account-wide preference persists without changing native preferences. | Pending |
-| Disable/uninstall | Disable the companion and reload; repeat after removing its folder. Ordinary OpenMap dots/tooltips return without edits to OpenMap. | Pending |
-| Unsupported dependency | Use a development fixture or separate test installation for missing/incompatible OpenMap. Native exploration remains usable and no repetitive errors appear. | Pending |
+| Drawing | Draw through outlined areas using OpenMap's drawing tools. Exploration tooltips and gold highlights yield during drawing; strokes remain normal. | Pending |
+| Combat | With polygon shading enabled, enter combat while the map is open; pan, zoom, inspect markers and discover an area where possible. Verify fill alignment through the combat map transition and no blocked action or taint error. | Pending |
+| Discovery | Discover an outlined location while the map is open, and again while closed. Its outline/area hover disappears, remaining native progress updates on reopening, and reused lines have the correct idle/hover styling. | Pending |
+| Native setting off | Disable Show places to explore while hovering a shaded area. Outlines, fill, markers and companion tooltip disappear. Re-enable it and verify correct fresh behavior. | Pending |
+| Companion setting off | Toggle Hide exploration markers while hovering. Native dots, dot tooltip regions and original gold outline opacity return immediately; area hover stops. Re-enable it and verify gray idle outlines and gold hover. Repeat several times. | Pending |
+| Map lifecycle | Repeatedly close/open the map in an area and outside it. No retained tooltip, stuck gold highlight, invisible mouse region or duplicate settings entry. | Pending |
+| Sessions and characters | Change marker hiding, opacity and shading, reload, relog and switch characters. All account-wide preferences persist without changing native preferences. Upgrading the earlier fixed-opacity build starts at 40%; an explicit saved opacity, including 25%, remains selected. Shading starts off without a saved preference. | Pending |
+| Disable/uninstall | Disable the companion and reload; repeat after removing its folder. Ordinary OpenMap dots, tooltips and outline styling return without edits to OpenMap. | Pending |
+| Unsupported dependency | Use a development fixture or separate test installation for missing/incompatible OpenMap or changed line/shading contracts. Native exploration remains usable; failed shading clears its fill without disabling ordinary markers or borders, and no repetitive errors appear. | Pending |
 
 ## Development package
 
-Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, three runtime Lua files and license; tests, docs, workflows, source references and branding are excluded.
+Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+For **0.2.0** release preparation on **2026-12-12**, **111 Lua cases and 31 Python cases passed**, all **10 Lua files** compiled under Lua 5.1, all **7 Bash workflow blocks** passed syntax checks, and manifest/ZIP validation plus `git diff --check` passed. The menu and native options put shading directly below **Show places to explore**. The authenticated [CurseForge preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143) passed against the live approved Forever mapping. Hosted CI and final publication receipts will be recorded after distribution. These are offline checks and do not complete the manual client matrix.
+
+For **optional polygon shading** on **2026-12-12**, **110 Lua cases passed, 0 failed**, including 15 geometry/rendering cases and native exploration/menu smoke tests. All **10 Lua files** compiled under Lua 5.1; **30 Python tests**, manifest/ZIP validation and `git diff --check` passed. Checks include concavities, holes, nested islands, disconnected areas, partial rendering failures, saved settings, independent native dots, visibility, discovery, pooling and native checkbox layout.
+
+An additional offline check decomposed all **548 native outlined regions** into **4,291 trapezoids**. All **526,628 deterministic membership samples** matched the adapter's polygon hit testing without overlapping fills. This validates geometry against the installed source; client rendering, seams, clipping, combat and performance still need the manual checks above.
+
+The six-file development ZIP SHA-256 is `4fece1a9e6565de53095b1b0a3edefb196d833616da2dacf8baeb1a4ef4e840a`. Existing installed files were backed up under `.research/install-backups/polygon-shading-20261213T014923Z/`; the four Lua modules and manifest were installed and hash-verified against the workspace. After `/reload`, enable **Look > Unexplored areas > Shade unexplored areas** to check the new fill.
+
+For the **40% default and native slider style** on **2026-12-12**, **84 Lua cases passed, 0 failed**, including native exploration and menu layout smoke tests. All **8 Lua files** compiled under Lua 5.1; **30 Python tests**, manifest/ZIP validation and `git diff --check` passed. New checks cover retained saved opacity, native stepper callbacks, 1% arrow changes, percent formatting, synchronization, disabled controls and fallback when the template is unavailable.
+
+The development ZIP SHA-256 is `d1e7858f15a06f46d9b0cf7c7b2cba67a5daefb45e15bfd42cb8149105347a24`. The installed `OpenMapAdapter.lua` and `OpenMapMenu.lua` were backed up under `.research/install-backups/native-opacity-slider-20261213T013404Z/`, updated and hash-verified against the final workspace files. The new client appearance remains pending verification after `/reload`.
+
+For the initial **opacity slider update** on **2026-12-12** (before the 40% default and native slider style), **81 Lua cases passed, 0 failed**, including native exploration and menu layout smoke tests. All **8 Lua files** compiled under Lua 5.1; **30 Python tests**, manifest/ZIP validation and `git diff --check` passed. Checks cover the 25% default, retained and normalized saved values, immediate opacity changes, independent hover highlighting, slider synchronization, disabled states, wrapping, scrolling and tab cleanup.
+
+The updated development ZIP SHA-256 is `1e145c2dcd3d576b148de06f5a3e1f000ad7ae5a2ec2fb1c64ad0a9294d7f7b3`. All three installed companion Lua files were backed up under `.research/install-backups/opacity-slider-20261213T012506Z/`, updated and hash-verified against the workspace. Client visual validation of the slider remains pending after `/reload`.
+
+For the initial **unreleased outline styling** on **2026-12-12** (the fixed 18% preview, before the opacity slider), **72 Lua cases passed, 0 failed**, including the installed native exploration and menu smoke tests; all **8 Lua files** compiled under Lua 5.1. **30 Python tests**, manifest/ZIP validation and `git diff --check` passed. Coverage includes gray idle outlines, per-area multi-loop highlighting, holes, exact native RGBA restoration, interaction cleanup, pooled-line reuse and rollback after a partial rendering failure.
+
+The development ZIP SHA-256 is `312cc54271a0e525483d9299feee8e676f6e74cc12e96cb0b60b128ac40280f1`. The installed companion's `OpenMapAdapter.lua` and `Core.lua` were backed up under `.research/install-backups/quiet-outlines-20261213T011456Z/`, updated and hash-verified against the workspace files. Client visual validation remains pending after `/reload`.
 
 For **0.1.0-alpha.1** on **2026-12-11**, **46 companion behavioral cases and 3 installed native-source cases passed** (**49 passed, 0 failed**) under Lua 5.1. Lua 5.1 `loadfile` syntax checks passed for all **5 runtime/test files**. The companion tests include contract failures, settings persistence, restoration, polygon holes and concavities, tooltip ownership and native marker pooling. **22 Python packaging/publishing cases passed**; manifest and runtime ZIP validation also passed. No publication was performed.
 

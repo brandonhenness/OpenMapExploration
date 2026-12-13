@@ -17,7 +17,7 @@ local function test(name, callback)
     end
 end
 
-for _, name in ipairs({ "runtime", "menu", "upstream", "native_menu" }) do
+for _, name in ipairs({ "shading", "runtime", "menu", "upstream", "native_menu" }) do
     local chunk, message = loadfile("tests/" .. name .. ".lua")
     if not chunk then error(message) end
     chunk()(test, equal)

@@ -36,18 +36,20 @@ favorite button. Its preference belongs to `OpenMapExplorationDB`, not `OpenMapD
 its public API.** `API.lua`'s `ExtraMenuRows(row)` generates headings for extension
 rows, and `Map/Panel.lua`'s local `Rows()` appends them after the native rows. Matching
 the section string produces a second `Unexplored areas` heading in the Look tab.
-It does not merge the headings. Version **0.1.0-alpha.2** adds a narrowly scoped,
+It does not merge the headings. Version **0.1.0-alpha.2** introduced a narrowly scoped,
 version-checked menu adapter to place the existing registered checkbox directly
 after the native `explore` row. Public registration remains responsible for its
-state, native styling, clicks and favorite identity.
+state, native styling, clicks and favorite identity. Version **0.2.0** orders the
+section as `explore`, `ext.OpenMapExploration.shadeAreas`,
+`ext.OpenMapExploration.hideMarkers`, then the opacity slider.
 
 `OpenMapMenu.lua` locates only the named `OpenMapMenu` and the menu's checked
-checklist/scroll references. It identifies rows by their stable ids (`explore`
-and `ext.OpenMapExploration.hideMarkers`), validates their section headings and
-rendered geometry, and reflows the existing controls within their native columns.
+checklist/scroll references. It identifies rows by their stable ids (`explore`,
+`ext.OpenMapExploration.shadeAreas` and `ext.OpenMapExploration.hideMarkers`),
+validates their section headings and rendered geometry, and reflows the existing controls within their native columns.
 The adapter reads native row hit heights, so wrapped labels and secondary notes
-keep their measured space. It hides the extension heading only when removing
-this addon's row leaves that section empty; other addons' controls remain intact.
+keep their measured space. It hides an extension heading only if that section is empty after this addon's
+rows are moved; other addons' controls remain intact.
 
 The hook runs synchronously when the native checklist layout has completed,
 including menu opening, tab changes, checkbox/favorite refreshes and resizing.
@@ -58,13 +60,37 @@ identities or geometry fail validation, the adapter leaves the ordinary separate
 section as the fallback. This private compatibility dependency must be re-audited
 alongside exploration internals for a new OpenMap version.
 
-The public spec also has no description field, and does **not** register a native
-options-panel entry. The companion wraps the exported private `worldmap:Options()`
-factory to add only its own independent toggle after `explore` (native order
-23.57). This entry includes the requested description. It returns OpenMap's
-original options unchanged apart from the new addon-owned key. OpenMap's existing
-options notification and menu refresh are used to keep both representations in
-sync. No independent settings panel, slash command, or minimap button is created.
+The public spec also has no description field or slider registration, and does
+**not** register a native options-panel entry. The companion wraps the exported
+private `worldmap:Options()` factory to add its own independent toggles and
+**Area border opacity** percentage range after `explore` (native order 23.57).
+All entries include descriptions. It returns OpenMap's original options
+unchanged apart from the addon-owned keys. The menu adapter places a native
+WoW slider directly below the marker-hiding checkbox and includes its height in the
+checked layout and scroll calculations. It hides the slider on other tabs or
+if menu compatibility validation fails; the native options range remains the
+fallback. No independent settings panel, slash command, or minimap button is
+created. When available, `MinimalSliderWithSteppersTemplate` supplies the same
+bronze diamond thumb and stepper arrows as OpenMap's existing sliders. The row
+matches their icon, fonts, spacing and gold percentage; clients without that
+template use the standard WoW slider fallback.
+
+The registered **Shade unexplored areas** checkbox is placed immediately below
+**Show places to explore**, before **Hide exploration markers**, in the same
+section and native options. Its account-wide saved key is
+`OpenMapExplorationDB.shadeAreas`, defaulting to `false`. It is independent of
+marker hiding and does not change OpenMap's existing **Darken unexplored areas**
+terrain setting. The border opacity slider continues to control borders only.
+
+The opacity range is `0..1` in `0.01` steps, displayed as `0–100%`. Its saved key
+is `OpenMapExplorationDB.outlineOpacity`, defaulting to `0.4` when absent or
+invalid; an explicit valid saved value is retained, including `0.25` from an
+earlier development build. The earlier fixed-opacity build saved no opacity
+key, so upgrading it receives the new 40% default.
+Changing the slider updates idle outlines immediately and refreshes the other
+settings representation. It is disabled while marker hiding or OpenMap's
+exploration layer is off. Hover opacity remains `0.9` independently of the
+slider. OpenMap's own saved preferences remain unchanged.
 
 The smallest upstream settings improvement would be an optional registered
 `description` plus `after = "explore"` (or a documented native section id), with
@@ -93,10 +119,55 @@ check. A rectangular approximation or a union that fills holes is incorrect.
 
 The adapter captures the actual world-coordinate path tables supplied to
 `AddPath` and associates them with the next individual exploration pin in that
-set. It neither decodes nor distributes the exploration database, creates
-outlines, nor changes an outline's path, thickness, opacity, color, or frame.
+set. It neither decodes nor distributes the exploration database nor creates
+outlines. The 0.2.0 outline styling keeps the native path, thickness and
+frame, using gray at the saved opacity (default alpha `0.4`) when idle and the
+native gold at alpha `0.9` for the hovered area. The existing `hideMarkers`
+preference controls this styling together with marker suppression and area
+tooltips; `outlineOpacity` adjusts only the idle style.
 Pins without an outline (for example some indoor-only exploration pieces) retain
 their native behavior because there is no geographical hover region to transfer.
+
+In the audited `Map/Stitch.lua`, `AddPath` returns nothing and appends one native
+Line region per consecutive point pair to `set.lines`. The adapter captures and
+checks that appended range, associating all loops and their lines with the next
+pin. It checks `GetVertexColor`/`SetVertexColor` and saves each line's native RGBA
+before styling. The complete captured batch is validated before suppression or
+restyling. Outline styling changes only existing exploration lines; counts and unrelated sets do
+not participate. Vertex color carries the opacity, avoiding a persistent region
+alpha multiplier on pooled lines. Native RGBA is restored when the setting turns
+off, on a contract failure, and before native clearing pools the lines. The new
+appearance still requires a client visual check.
+
+## Optional polygon fill
+
+`OpenMapShade.lua` decomposes the captured paths into horizontal trapezoids with
+one even/odd sweep across all loops. Concavities, enclosed holes and disconnected
+islands keep the same meaning as geographical hover. The fill is dark gray
+`(0.1, 0.1, 0.1, 0.16)` while idle and gold `(1, 0.82, 0.25, 0.20)` during the
+existing area-hover highlight. With marker hiding off, shading still works while
+native dots and their interactions remain available.
+
+The optional renderer checks `MapStitch.Root`, `Size`, `NewFrame`, `PlaceWorld`,
+`UnplaceWorld`, numeric `artTop` and the texture's `SetVertexOffset` contract.
+Its mouse-disabled frame is a child of the scaled world root at `artTop`, above
+map art and below native icons and exploration borders. `PlaceWorld` positions
+each trapezoid's bounds; vertex offsets shape it in the same world units. Native
+root scaling and rehosting therefore keep it aligned through zoom and combat
+view changes without tessellating every frame.
+
+Fill geometry is created only when requested for a visible outlined region.
+Native **Show places to explore**, set visibility and zoom remain authoritative;
+discoveries and native set clearing release the corresponding fill. Hidden
+textures are unplaced and have their anchors cleared; textures are reused from
+the companion's pool. Shading contract failures clear and disable the optional
+fill while leaving marker and boundary behavior available.
+
+The audited native dataset contains 548 outlined regions, with a median of six
+trapezoids and a maximum of 53 per region. None has a proper edge crossing, so
+bands at the unique vertex heights cover the exact source geometry. These are
+offline source figures, not client performance measurements; visual seams,
+clipping and combat rendering still require the manual matrix.
 
 ## Narrow private compatibility layer
 
@@ -106,14 +177,16 @@ These exported internals are **not** promised by `OpenMapAPI`:
 | --- | --- |
 | `_G.OpenMap:GetModule("worldmap")`, `OpenMap.MapStitch` | Reach the audited exploration renderer, not unrelated addons |
 | `MapStitch.PinSet`, `GetPinSet` | Identify exploration sets by ownership and exact map id; never by texture/color |
-| `MapStitch.AddPath`, `AddPin` | Observe actual rendered polygons and their corresponding native pin |
-| `MapStitch.ClearPinSet` | Release geometry and restore state before pins are pooled/reused |
+| `MapStitch.AddPath`, `AddPin` | Observe actual rendered polygons, appended Line ranges and their corresponding native pin |
+| `MapStitch.ClearPinSet` | Release geometry and restore native pin/line state before pooling/reuse |
 | `MapStitch.viewHooks` | Synchronize immediately after native exploration's view update |
 | `worldmap.RefreshExplore` | Synchronize after discovery/settings refresh |
 | Set `pins`, `lines`, `frame`, `on`, `shownNow` | Honor native exploration visibility/zoom and lifetime |
+| Native Line `GetVertexColor`, `SetVertexColor` and ordered membership in `set.lines` | Save and restore native RGBA while styling only the captured exploration boundaries |
+| `MapStitch.Root`, `Size`, `NewFrame`, `PlaceWorld`, `UnplaceWorld`, `artTop`; native Texture `SetVertexOffset` | Place optional polygon fills in the scaled map layer and clean them up without intercepting input |
 | Pin `area`, `mapID`, scripts, alpha/mouse state | Transfer native tooltip behavior and reversibly suppress only the individual pin |
-| `worldmap:Options()`, `NotifyOptions` | Add the companion's preference to OpenMap's existing fallback options |
-| `worldmap:SetupPanel()`, named `OpenMapMenu`, native checklist `heads`/`boxes`, row ids and measured hit heights | Place only the companion's existing checkbox after the native exploration control |
+| `worldmap:Options()`, `NotifyOptions` | Add the companion's toggles and opacity range to OpenMap's existing fallback options |
+| `worldmap:SetupPanel()`, named `OpenMapMenu`, native checklist `heads`/`boxes`, row ids and measured hit heights | Place the companion's marker checkbox, opacity slider and shading checkbox beside native exploration |
 | Native checklist height and scroll-frame completion calls, content frame and scrollbar | Reapply checked placement after native layout changes and keep scrolling accurate |
 | `IsPainting`, `IsSketching`, `PinMode`, `OwnCanvas`, `instanceWorldHidden` | Yield to drawing, placement, combat view, and instance overlays |
 
@@ -121,7 +194,7 @@ Wrappers preserve original calls and returns. The integration records native
 state before suppression, restores it when disabled, and releases records when
 the native set clears. Initialization validates the dependency, API, version and
 required functions before enabling suppression. A contract failure turns off
-companion behavior and restores the tracked native pins, rather than leaving a
+companion behavior and restores the tracked native pins and outline colors, rather than leaving a
 partially modified exploration layer. There is no source-file patch, debug
 upvalue access, replacement exploration database, or frame enumeration by icon
 appearance.
@@ -129,7 +202,9 @@ appearance.
 `AddPin` returns before `BuildZone` assigns its new `area`/`mapID` and tooltip
 scripts; therefore capture occurs first, and suppression/validation happens only
 after the native build finishes. Pools belong to each set. A returned pooled pin
-must never retain a previous region's tooltip or suppression state.
+must never retain a previous region's tooltip or suppression state. Lines are
+also pooled per set: native `AddPath` resets vertex color and thickness when
+reusing one, while the companion restores its saved color before the pool clear.
 
 ## Native tooltip and interaction priority
 
@@ -154,7 +229,8 @@ drags, wheel input, or protected UI operations.
 
 Native map interactions remain first. The adapter yields to another tooltip
 owner, interactive icons/controls, held mouse buttons, painting/sketching and pin
-placement. Tooltip cleanup checks ownership of the inert proxy and never hides
+placement, returning the previously hovered boundary to its idle style. Tooltip
+cleanup checks ownership of the inert proxy and never hides
 another element's tooltip. The usual surface is identified by the map's existing
 `IsCanvasMouseFocus()` method. The combat map's own interactive surface is the
 parent of the canvas returned by `worldmap.OwnCanvas()`; only that exact focused

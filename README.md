@@ -4,31 +4,36 @@
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
 
-**Version:** **[0.1.0](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0)** is published on GitHub for Forever interface `16001` and OpenMap **v0.8.18**. The same ZIP was uploaded automatically to CurseForge as stable **Release** file **10234952**, currently **Under Review** while the new project awaits moderator approval. The user confirmed the addon and revised menu placement in a limited client smoke check; the wider testing matrix remains pending.
+**Release preparation:** **0.2.0** targets Forever interface `16001` and **OpenMap v0.8.18**. GitHub release creation and CurseForge distribution are pending completion of the release workflow. The earlier [0.1.0 release](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0) remains available; its historical upload receipt is recorded in [the release ledger](docs/releases/0.1.0.json).
+
+Version 0.2.0 adds quieter gray boundaries at 40% opacity by default, a native-style **Area border opacity** slider, gold hover highlighting and optional translucent polygon shading. The user confirmed the earlier addon and opacity adjustment in limited client checks; the new fill and final menu arrangement still need the [manual client checks](docs/testing.md).
 
 ## Features
 
-- One saved, account-wide **Hide exploration markers** setting, enabled by default.
+- Saved, account-wide **Hide exploration markers** and **Area border opacity** settings; marker hiding starts enabled and opacity defaults to 40%.
+- Optional **Shade unexplored areas**, off by default, fills unexplored polygons without covering holes or gaps between them.
 - Hover inside the actual native exploration polygons, including irregular boundaries.
-- OpenMap's existing outlines, location names, achievement progress and zoomed-out counts.
-- Immediate restoration of native markers and marker tooltips when the setting is disabled.
+- OpenMap's existing outline geometry, location names, achievement progress and zoomed-out counts, with quieter boundaries and a gold hover highlight.
+- Immediate restoration of native markers, marker tooltips and outline styling when the setting is disabled.
 - No separate window, minimap button, slash command, map data or additional dependency.
 
 ## Install and use
 
 1. Install the Forever build of **OpenMap v0.8.18** separately.
-2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`. The CurseForge project listing becomes available after moderator approval.
+2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
 3. Restart the client and enable **OpenMap Exploration** at character selection.
 4. In OpenMap's menu, open **Look > Unexplored areas** and enable OpenMap's **Show places to explore**.
-5. Find **Hide exploration markers** immediately below **Show places to explore** in that same section. It starts enabled. Hover inside an outlined unexplored area; turn the setting off to restore the yellow dots.
+5. **Shade unexplored areas** sits directly below **Show places to explore**. It starts off; enable it for a subtle dark gray fill inside the achievement outlines. Holes and gaps stay clear, and the fill disappears as areas are discovered. It also works with native markers visible. OpenMap's existing **Darken unexplored areas** setting controls terrain shading separately.
+6. **Hide exploration markers** follows the shading checkbox and starts enabled. Hover inside an outlined area for its original tooltip and gold highlight; disabling it restores yellow dots and native outline styling. When shading is enabled, the selected fill also highlights gold during area hover.
+7. Adjust **Area border opacity** directly beneath **Hide exploration markers**. The native-style slider controls idle borders from 0–100%, defaults to 40%, and applies changes immediately. Hover borders stay at 90% opacity. The slider is disabled while **Show places to explore** or **Hide exploration markers** is off.
 
-The setting is also added beside **Show places to explore** in OpenMap's existing native options. Preferences are saved in this addon's `OpenMapExplorationDB`; OpenMap's saved preferences are unchanged. Disable or uninstall the companion and reload to return to ordinary OpenMap behavior.
+All three settings are also added beside **Show places to explore** in OpenMap's existing native options. Preferences are saved in this addon's `OpenMapExplorationDB`; OpenMap's saved preferences are unchanged. Opacity starts at 40% when no value is saved; explicit saved values, including 25% from the earlier development build, are retained. Shading starts off when no preference is saved. Disable or uninstall the companion and reload to return to ordinary OpenMap behavior.
 
 ## Compatibility and limitations
 
 The installed Forever **v0.8.18** source was inspected against the current upstream source. The companion uses the public cursor, visibility and menu APIs plus version-checked adapters for exploration paths, marker pooling, menu placement and the native options table. Unsupported OpenMap releases keep their original exploration behavior. See the [verified integration contract](docs/openmap-integration.md).
 
-**Settings placement:** OpenMap's current `RegisterMenuToggle` API creates an additional heading even when its section text matches a native heading. On the audited release, the companion moves its native checkbox beneath **Show places to explore** after OpenMap lays out the menu, removes its empty duplicate heading, and updates the content scroll range. This uses checked private menu contracts; if those contracts do not match, it leaves OpenMap's ordinary separate-section layout intact. Registering a menu toggle also does not add native options automatically; that integration is handled separately. The public menu API does not expose a description for its checkbox. The full description appears in native options.
+**Settings placement:** OpenMap's current `RegisterMenuToggle` API creates an additional heading even when its section text matches a native heading. On the audited release, the companion places **Shade unexplored areas** directly beneath **Show places to explore**, followed by **Hide exploration markers** and **Area border opacity**, removes empty duplicate headings, and updates the content scroll range. The slider uses the client's native control and matching OpenMap icon, fonts, spacing and gold percentage, with a standard WoW fallback when the template is unavailable. It sits beneath the marker-hiding checkbox because the public menu API supports toggles only. These use checked private menu contracts; if those contracts do not match, the ordinary separate-section checkbox layout remains and opacity can still be changed in native options. Registering a menu toggle also does not add native options automatically; that integration is handled separately. The public menu API does not expose a description for its checkbox. The full description appears in native options.
 
 Exploration tooltips are active only while OpenMap's exploration layer and stitched map are visible. A few native exploration entries have no outline, such as indoor-only locations; those retain their original dots because no geographical hover region is available. Other map controls and tooltips take priority. Client rendering, tooltip placement, combat behavior and performance still require the [manual test matrix](docs/testing.md); automated tests are not proof of these in-game results.
 
@@ -48,9 +53,9 @@ Branch and pull-request CI validates Lua, behavior, manifest and ZIP contents. V
 
 Source and bug reports: [brandonhenness/OpenMapExploration on GitHub](https://github.com/brandonhenness/OpenMapExploration).
 
-The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. Stable file **10234952** is uploaded and **Under Review**; the owner can inspect its [file receipt](https://authors.curseforge.com/#/projects/1868632/files/10234952). GitHub release automation is configured and the stable distribution workflow completed successfully. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
+The companion's project is [OpenMap Exploration on CurseForge](https://www.curseforge.com/wow/addons/openmap-exploration), project **1868632**. The earlier 0.1.0 upload is preserved in [its file receipt](https://authors.curseforge.com/#/projects/1868632/files/10234952). GitHub release automation validates the exact archive before CurseForge upload and records a confirmed file ID. [OpenMap's CurseForge page](https://www.curseforge.com/wow/addons/openmap) is the dependency.
 
-When reporting a bug, include the Forever interface/build, OpenMap and companion versions, locale, zone, zoom level, whether both settings are enabled, other map addons, reproducible steps and the first Lua error if any. Attach an actual screenshot where it helps. See the [testing guide](docs/testing.md) for expected behavior.
+When reporting a bug, include the Forever interface/build, OpenMap and companion versions, locale, zone, zoom level, the three companion settings, other map addons, reproducible steps and the first Lua error if any. Attach an actual screenshot where it helps. See the [testing guide](docs/testing.md) for expected behavior.
 
 ## License and attribution
 

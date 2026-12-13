@@ -17,6 +17,7 @@ return function(test, equal)
         options = options or {}
         local env = setmetatable({}, { __index = _G })
         env._G = env
+        env.shade = false
         local noop = function() end
         local function frame(kind, parent, region)
             local f = { kind = kind or "Frame", parent = parent, children = {}, shown = true,
@@ -52,7 +53,8 @@ return function(test, equal)
             function f:GetStringWidth() return #(self.text or "") * 6 end
             function f:GetStringHeight()
                 if not self.text or self.text == "" then return 0 end
-                return math.max(1, math.ceil(#self.text * 6 / math.max(1, self.width))) * 12
+                local advance = self.font == "GameFontHighlight" and 7 or 6
+                return math.max(1, math.ceil(#self.text * advance / math.max(1, self.width))) * 12
             end
             function f:SetScript(key, callback) self.scripts[key] = callback end
             function f:GetScript(key) return self.scripts[key] end
@@ -64,7 +66,11 @@ return function(test, equal)
             function f:GetChecked() return self.checked end
             function f:Click() if self.scripts.OnClick then self.scripts.OnClick(self) end end
             function f:CreateTexture() return frame("Texture", self, true) end
-            function f:CreateFontString() return frame("FontString", self, true) end
+            function f:CreateFontString(_, _, font)
+                local text = frame("FontString", self, true) text.font = font return text
+            end
+            function f:SetTexture(value) self.texture = value end
+            function f:SetTexCoord(...) self.texCoord = { ... } end
             function f:SetScrollChild(child) self.scrollChild = child end
             function f:GetScrollChild() return self.scrollChild end
             function f:SetVerticalScroll(value) self.scrollValue = value end
@@ -76,11 +82,39 @@ return function(test, equal)
                 if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, value) end
             end
             function f:GetValue() return self.value end
+            function f:SetEnabled(value) self.enabled = value end
+            function f:SetValueStep(value) self.step = value end
             for _, key in ipairs({ "SetTextColor", "SetWordWrap", "SetJustifyH", "SetHighlightTexture",
-                "SetFrameLevel", "SetAlpha", "SetAllPoints", "LockHighlight", "UnlockHighlight" }) do f[key] = noop end
+                "SetFrameLevel", "SetAlpha", "SetAllPoints", "LockHighlight", "UnlockHighlight",
+                "SetOrientation", "SetBackdrop", "SetThumbTexture" }) do f[key] = noop end
             return f
         end
-        env.CreateFrame = function(kind, _, parent) return frame(kind, parent) end
+        env.MinimalSliderWithSteppersMixin = { Label = { Right = "right" }, Event = { OnValueChanged = "valueChanged" } }
+        env.CreateFrame = function(kind, _, parent, template)
+            local f = frame(kind, parent)
+            f.template = template
+            if template == "MinimalSliderWithSteppersTemplate" then
+                f.Slider = frame("Slider", f)
+                function f:Init(value, minimum, maximum, steps, formatters)
+                    self.steps, self.formatters = steps, formatters
+                    self.Slider:SetMinMaxValues(minimum, maximum)
+                    self.Slider:SetValueStep((maximum - minimum) / steps)
+                    self:SetValue(value)
+                end
+                function f:RegisterCallback(event, callback, owner)
+                    self.callback, self.callbackOwner = callback, owner
+                end
+                function f:SetValue(value)
+                    self.value, self.Slider.value = value, value
+                    self.rightLabel = self.formatters.right(value)
+                    if self.callback then self.callback(self.callbackOwner, value) end
+                end
+                function f:SetEnabled(value) self.enabled, self.Slider.enabled = value, value end
+                function f:Step(direction) self:SetValue(self.value + direction / self.steps) end
+                f.Slider.SetValue = function(_, value) f:SetValue(value) end
+            end
+            return f
+        end
         env.hooksecurefunc = function(object, key, callback)
             local original = assert(object[key], "Missing hook method " .. key)
             object[key] = function(...)
@@ -105,7 +139,7 @@ return function(test, equal)
         env.bodyBar:SetPoint("TOPLEFT", env.bodyScroll, "TOPRIGHT", 4, -2)
         env.bodyBar:SetScript("OnValueChanged", function(_, value) env.bodyScroll:SetVerticalScroll(value) end)
         env.sc = env.bodyScroll
-        env.mod = { db = { menuTab = "look", menuHeight = options.height } }
+        env.mod = { db = { menuTab = "look", menuHeight = options.height, explore = true } }
         env.mod.SetupPanel = noop
         env.COL, env.ROW_H, env.NOTE_H, env.PAD, env.PAD_ABOVE = options.column or 316, 22, 12, 16, 56
         env.HEAD = { 1, 0.8, 0.5 }
@@ -135,6 +169,9 @@ return function(test, equal)
             row("An ordinary native option", "other"),
             { "Unexplored areas", tab = "look" },
             row("Hide exploration markers", "ext.OpenMapExploration.hideMarkers", options.note),
+            { "Shade unexplored areas", function() return env.shade end,
+                function(value) env.shade = value env.shadeCalls = (env.shadeCalls or 0) + 1 end,
+                id = "ext.OpenMapExploration.shadeAreas", note = options.shadeNote },
         }
         if options.other then rows[#rows + 1] = row("Another addon option", "ext.OtherAddon.test") end
         local otherTab = { { "On the map", tab = "show" }, row("Native map option", "native.show") }
@@ -149,6 +186,13 @@ return function(test, equal)
         module("OpenMapExploration", ns)
         local adapter = { installed = true, failed = false, mod = env.mod,
             upstream = { Client = "Forever", version = "v0.8.18", L = setmetatable({}, { __index = function(_, key) return key end }) } }
+        env.opacity, env.enabled = 0.4, true
+        adapter.getEnabled = function() return env.enabled end
+        adapter.getOpacity = function() return env.opacity end
+        adapter.setOpacity = function(value)
+            env.opacity = value
+            if adapter.refreshOpacitySlider then adapter.refreshOpacitySlider() end
+        end
         ns.Menu.Install(adapter)
         env.adapter = adapter
         function env:Find(id)
@@ -165,9 +209,23 @@ return function(test, equal)
             local _, _, _, nx, ny = native:GetPoint(1)
             local _, _, _, ox, oy = own:GetPoint(1)
             equal(ox, nx, "Companion must use native exploration column")
-            equal(oy, ny - native.hit:GetHeight(), "Companion must immediately follow native explore row")
+            local shade = assert(self:Find("ext.OpenMapExploration.shadeAreas"))
+            local _, _, _, shadeX, shadeY = shade:GetPoint(1)
+            equal(shadeX, nx, "Shading shares the exploration column")
+            equal(shadeY, ny - native.hit:GetHeight(), "Shading immediately follows native exploration")
+            equal(oy, shadeY - shade.hit:GetHeight(), "Marker hiding follows the complete shading row")
             local _, _, _, _, sy = own.star:GetPoint(1)
             equal(sy, oy - 3, "Favorite star follows the moved checkbox")
+            local slider = self.adapter.opacitySlider
+            equal(slider:IsShown(), true)
+            local _, _, _, sx, sy = slider:GetPoint(1)
+            equal(sx, nx, "Opacity control uses native slider column alignment")
+            equal(slider:GetWidth(), self.COL, "Opacity control uses native slider column width")
+            equal(sy, oy + 1 - own.hit:GetHeight() - 4, "Opacity follows full wrapped checkbox height")
+            equal(slider:GetHeight() >= 46, true)
+            local _, _, _, starX, starY = shade.star:GetPoint(1)
+            equal(starX, nx + self.COL - 16)
+            equal(starY, shadeY - 3, "Shading favorite follows its checkbox")
             local body = self.checks:GetHeight() + 10 + self.menu.sliders:GetHeight()
             local viewport = self.bodyScroll:GetHeight()
             equal(self.scrollBody:GetHeight(), math.max(body, viewport), "Native scroll content covers reflowed rows")
@@ -230,6 +288,8 @@ return function(test, equal)
         env.Fill()
         equal(env:Find("native.show"):IsShown(), true)
         equal(env:Find("ext.OpenMapExploration.hideMarkers"), nil)
+        equal(env:Find("ext.OpenMapExploration.shadeAreas"), nil)
+        equal(env.adapter.opacitySlider:IsShown(), false)
         env.mod.db.menuTab = "look"
         env.Fill()
         env:AssertMerged()
@@ -251,5 +311,52 @@ return function(test, equal)
         equal(maximum < oldMaximum, true, "Wider native Fill should shrink overflow")
         equal(scroll <= maximum, true, "Final native SetVerticalScroll must not restore the obsolete offset")
         equal(env.bodyBar:GetValue(), scroll, "Scrollbar thumb and actual scroll offset agree")
+    end)
+
+    test("native Panel opacity control keeps value and wrapped layout through resize", function()
+        local env = fixture({ column = 164 })
+        env.Fill()
+        local row = env.adapter.opacitySlider
+        local narrowHeight = row:GetHeight()
+        equal(narrowHeight > 46, true, "Narrow opacity label wraps above the track")
+        equal(row.minimal.rightLabel, "40%")
+        row.slider:SetValue(0.48)
+        equal(env.opacity, 0.48)
+        equal(row.minimal.rightLabel, "48%")
+        env.COL = 516
+        env.Fill()
+        env:AssertMerged()
+        equal(row:GetHeight() < narrowHeight, true)
+        equal(row.slider:GetValue(), 0.48)
+        env.opacity = 0.76
+        env.adapter.refreshOpacitySlider()
+        equal(row.minimal.rightLabel, "76%")
+        env.enabled = false
+        env.Fill()
+        equal(row.slider.enabled, false)
+    end)
+    test("native Panel shading checkbox preserves callback and preference across layouts", function()
+        local env = fixture({ column = 164, height = 310,
+            shadeNote = "Fill the real polygon interior while preserving holes and irregular coastlines." })
+        env.Fill()
+        env:AssertMerged()
+        local shade = env:Find("ext.OpenMapExploration.shadeAreas")
+        local setter = shade.row[3]
+        equal(shade:GetChecked(), false)
+        equal(shade.hit:GetHeight() > 22, true)
+        shade:SetChecked(true)
+        shade:Click()
+        equal(env.shade, true)
+        equal(env.shadeCalls, 1)
+        env.enabled = false
+        env.Fill()
+        env:AssertMerged()
+        shade = env:Find("ext.OpenMapExploration.shadeAreas")
+        equal(shade.row[3], setter)
+        equal(shade:GetChecked(), true)
+        equal(env:HeadCount("Unexplored areas"), 1)
+        env.COL = 516
+        env.Fill()
+        env:AssertMerged()
     end)
 end

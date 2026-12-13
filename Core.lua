@@ -1,32 +1,70 @@
 local ADDON, ns = ...
 local LABEL = "Hide exploration markers"
-local DESCRIPTION = "Hide the yellow exploration markers and display exploration information when hovering over an outlined unexplored area instead."
+local DESCRIPTION = "Hide the yellow exploration markers, fade unexplored area outlines, and highlight an area with exploration information when hovering over it."
+local OPACITY_LABEL = "Area border opacity"
+local OPACITY_DESCRIPTION = "Opacity of unexplored area borders when not hovered. Hovered areas remain highlighted."
+local SHADE_LABEL = "Shade unexplored areas"
+local SHADE_DESCRIPTION = "Add a translucent fill inside unexplored area outlines. Holes and gaps remain clear."
+
+local function opacity(value)
+    if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then
+        return ns.Adapter.DEFAULT_OPACITY
+    end
+    return math.floor(math.max(0, math.min(1, value)) * 100 + 0.5) / 100
+end
 
 function ns.Initialize()
     if ns.initialized then return end
     ns.initialized = true
     if type(OpenMapExplorationDB) ~= "table" then OpenMapExplorationDB = {} end
     if type(OpenMapExplorationDB.hideMarkers) ~= "boolean" then OpenMapExplorationDB.hideMarkers = true end
+    if type(OpenMapExplorationDB.shadeAreas) ~= "boolean" then OpenMapExplorationDB.shadeAreas = false end
+    OpenMapExplorationDB.outlineOpacity = opacity(OpenMapExplorationDB.outlineOpacity)
     local function get() return OpenMapExplorationDB.hideMarkers end
+    local function getOpacity() return OpenMapExplorationDB.outlineOpacity end
+    local function getShading() return OpenMapExplorationDB.shadeAreas end
     local adapter = ns.Adapter.New(OpenMapAPI, OpenMap)
     ns.adapter = adapter
-    local initialized, supported, reason = pcall(adapter.Install, adapter, get)
+    local initialized, supported, reason = pcall(adapter.Install, adapter, get, getOpacity, getShading)
     if not initialized then
         adapter:Fail(tostring(supported))
         ns.compatibilityReason = tostring(supported)
         return
     end
     if not supported then ns.compatibilityReason = reason return end
+    local function setOpacity(value)
+        value = opacity(value)
+        if value == getOpacity() then return end
+        OpenMapExplorationDB.outlineOpacity = value
+        adapter:Guard(adapter.Sync)
+        if adapter.refreshOpacitySlider then adapter.refreshOpacitySlider() end
+        if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
+    end
+    adapter.setOpacity = setOpacity
     local function set(value)
         OpenMapExplorationDB.hideMarkers = value and true or false
         adapter:Guard(adapter.Sync)
         OpenMapAPI.RefreshMenuToggles()
         if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
     end
-    local registered, registrationError = pcall(OpenMapAPI.RegisterMenuToggle, ADDON, {
-        id = "hideMarkers", label = LABEL, tab = "look", section = OpenMap.L["Unexplored areas"],
-        icon = "Interface\\Icons\\Ability_Hunter_Pathfinding", get = get, set = set,
-    })
+    local function setShading(value)
+        if value and (not adapter.mod.db.explore or adapter.shadingFailed) then return end
+        OpenMapExplorationDB.shadeAreas = value and true or false
+        adapter:Guard(adapter.Sync)
+        OpenMapAPI.RefreshMenuToggles()
+        if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
+    end
+    local registered, registrationError = pcall(function()
+        OpenMapAPI.RegisterMenuToggle(ADDON, {
+            id = "hideMarkers", label = LABEL, tab = "look", section = OpenMap.L["Unexplored areas"],
+            icon = "Interface\\Icons\\Ability_Hunter_Pathfinding", get = get, set = set,
+        })
+        OpenMapAPI.RegisterMenuToggle(ADDON, {
+            id = "shadeAreas", label = SHADE_LABEL, tab = "look", section = OpenMap.L["Unexplored areas"],
+            icon = "Interface\\Icons\\Spell_Shadow_Twilight", get = getShading, set = setShading,
+            grey = function() return not getShading() or not adapter.mod.db.explore or adapter.shadingFailed end,
+        })
+    end)
     if not registered then
         adapter:Fail(tostring(registrationError))
         ns.compatibilityReason = tostring(registrationError)
@@ -42,6 +80,26 @@ function ns.Initialize()
                 type = "toggle", name = LABEL, desc = DESCRIPTION, order = 23.58,
                 get = get, set = function(_, value) set(value) end,
                 disabled = result.explore.disabled,
+            }
+            local nativeDisabled = result.explore.disabled
+            result.openMapExplorationShadeAreas = {
+                type = "toggle", name = SHADE_LABEL, desc = SHADE_DESCRIPTION, order = 23.575,
+                get = getShading, set = function(_, value) setShading(value) end,
+                disabled = function(info)
+                    local disabled = nativeDisabled
+                    if type(disabled) == "function" then disabled = disabled(info) end
+                    return disabled or not adapter.mod.db.explore or adapter.shadingFailed or false
+                end,
+            }
+            result.openMapExplorationOutlineOpacity = {
+                type = "range", name = OPACITY_LABEL, desc = OPACITY_DESCRIPTION, order = 23.59,
+                min = 0, max = 1, step = 0.01, isPercent = true,
+                get = getOpacity, set = function(_, value) setOpacity(value) end,
+                disabled = function(info)
+                    local disabled = nativeDisabled
+                    if type(disabled) == "function" then disabled = disabled(info) end
+                    return disabled or not adapter.mod.db.explore or not get()
+                end,
             }
         end
         return result

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-12-12
+
+- Add **Shade unexplored areas**, a saved checkbox directly below **Show places to explore** in the OpenMap menu and native options. It starts off, fills the exact unexplored polygons with subtle dark gray, and highlights gold during existing area hover. Holes and gaps stay clear; native exploration visibility and discovery remain authoritative.
+- Make exploration outlines gray at 40% opacity by default while **Hide exploration markers** is enabled, reducing map clutter. Preserve explicit saved opacity values from earlier development builds.
+- Add a saved **Area border opacity** slider below **Hide exploration markers** in the OpenMap menu and native options. Adjust idle borders immediately from 0–100% in 1% steps; the preference is account-wide and survives reloads.
+- Match the menu slider to OpenMap's existing controls using the client's native slider with stepper arrows when available, including matching icon, fonts, spacing and gold percentage; retain a standard WoW fallback.
+- Highlight the hovered area's existing boundary in OpenMap's gold at 90% opacity alongside its native tooltip; return it to gray when hover ends.
+- Preserve native outline shape, position and thickness, and restore original styling when the setting is disabled, before lines return to their native pool, or if a compatibility check fails.
+
+Prepared for stable release with the menu ordered **Show places to explore → Shade unexplored areas → Hide exploration markers → Area border opacity**. Earlier client checks cover the addon and opacity adjustment; detailed new fill, final menu arrangement, combat and performance checks remain pending. The prior **0.1.0** archives are unchanged.
+
 ## 0.1.0 — 2026-12-11
 
 - Promote the client-confirmed exploration behavior and native setting placement to the stable **Release** channel for CurseForge client distribution.

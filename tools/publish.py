@@ -284,7 +284,13 @@ def main():
     enabled = os.environ.get("CF_PUBLISH_ENABLED") == "true"
     github = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
     existing = validate_published_release(github.api(f"/releases/{release_id}"), args.tag) if release_id is not None else None
-    notes = (existing.get("body") or "") if existing is not None else (args.root / "CHANGELOG.md").read_text(encoding="utf-8")
+    if existing is not None:
+        notes = existing.get("body") or ""
+    else:
+        notes_file = args.root / "docs" / f"release-notes-{args.tag.removeprefix('v')}.md"
+        if not notes_file.is_file():
+            notes_file = args.root / "CHANGELOG.md"
+        notes = notes_file.read_text(encoding="utf-8")
     publish(github, args.tag, args.archive, notes, cf_token=cf_token, existing_release=existing,
             cf_project=int(os.environ.get("CF_PROJECT_ID", "0")) if enabled else None,
             cf_version=int(os.environ.get("CF_GAME_VERSION_ID", "0")) if enabled else None)

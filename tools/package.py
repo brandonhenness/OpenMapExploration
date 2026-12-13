@@ -17,7 +17,7 @@ from pathlib import Path, PurePosixPath
 ADDON = "OpenMapExploration"
 TOC = f"{ADDON}.toc"
 INTERFACE = "16001"
-RUNTIME = ["OpenMapAdapter.lua", "OpenMapMenu.lua", "Core.lua"]
+RUNTIME = ["OpenMapShade.lua", "OpenMapAdapter.lua", "OpenMapMenu.lua", "Core.lua"]
 SEMVER = re.compile(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(alpha|beta)\.([1-9][0-9]*))?\Z")
 
 
@@ -77,7 +77,7 @@ def validate_source(root: Path) -> list[str]:
     if metadata.get("SavedVariables") != "OpenMapExplorationDB" or metadata.get("SavedVariablesPerCharacter"):
         raise ValueError("Expected dedicated OpenMapExplorationDB SavedVariables")
     if files != RUNTIME:
-        raise ValueError("Expected OpenMapAdapter.lua, OpenMapMenu.lua and Core.lua in that order")
+        raise ValueError("Expected OpenMapShade.lua, OpenMapAdapter.lua, OpenMapMenu.lua and Core.lua in that order")
     allowed = sorted([TOC, "LICENSE", *files])
     for name in allowed:
         path = root / name

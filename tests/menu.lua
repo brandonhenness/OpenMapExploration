@@ -1,10 +1,10 @@
 return function(test, equal)
     local function withMenu(callback, options)
         options = options or {}
-        local oldMenu, oldHook = _G.OpenMapMenu, _G.hooksecurefunc
+        local oldMenu, oldHook, oldCreate, oldMixin = _G.OpenMapMenu, _G.hooksecurefunc, _G.CreateFrame, _G.MinimalSliderWithSteppersMixin
         local function frame(parent, kind)
             local f = { parent = parent, children = {}, kind = kind or "Frame", shown = true,
-                height = 22, value = 0, minimum = 0, maximum = 1, vertical = 0 }
+                height = 22, width = 316, value = 0, minimum = 0, maximum = 1, vertical = 0, scripts = {} }
             if parent then parent.children[#parent.children + 1] = f end
             function f:GetParent() return self.parent end
             function f:GetChildren() return unpack(self.children) end
@@ -18,14 +18,67 @@ return function(test, equal)
             function f:IsShown() return self.shown end
             function f:SetHeight(value) self.height = value end
             function f:GetHeight() return self.height end
+            function f:SetWidth(value) self.width = value end
+            function f:GetWidth() return self.width end
+            function f:SetSize(width, height) self.width, self.height = width, height end
             function f:GetText() return self.text end
+            function f:SetText(value) self.text = value end
+            function f:GetStringHeight()
+                local advance = self.font == "GameFontHighlight" and 7 or 6
+                return math.max(1, math.ceil(#(self.text or "") * advance / self.width)) * 12
+            end
+            function f:CreateFontString(_, _, font)
+                local text = frame(self, "FontString") text.font = font return text
+            end
+            function f:CreateTexture() return frame(self, "Texture") end
+            function f:SetTexture(value) self.texture = value end
+            function f:SetTexCoord(...) self.texCoord = { ... } end
+            function f:SetScript(key, fn) self.scripts[key] = fn end
+            function f:SetEnabled(value) self.enabled = value end
+            function f:SetAlpha(value) self.alpha = value end
+            function f:SetValueStep(value) self.step = value end
+            function f:SetOrientation() end
+            function f:SetBackdrop() end
+            function f:SetThumbTexture() end
+            function f:SetWordWrap() end
+            function f:SetJustifyH() end
             function f:SetMinMaxValues(low, high) self.minimum, self.maximum = low, high end
             function f:GetMinMaxValues() return self.minimum, self.maximum end
             function f:GetValue() return self.value end
-            function f:SetValue(value) self.value = value if self.onValue then self.onValue(value) end end
+            function f:SetValue(value)
+                self.value = value
+                if self.onValue then self.onValue(value) end
+                if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, value) end
+            end
             function f:GetVerticalScroll() return self.vertical end
             function f:SetVerticalScroll(value) self.vertical = value end
             function f:GetScrollChild() return self.child end
+            return f
+        end
+        _G.MinimalSliderWithSteppersMixin = options.modern and { Label = { Right = "right" }, Event = { OnValueChanged = "valueChanged" } } or nil
+        _G.CreateFrame = function(kind, _, parent, template)
+            if template == "MinimalSliderWithSteppersTemplate" and options.unavailableTemplate then error("Template unavailable") end
+            local f = frame(parent, kind)
+            f.template = template
+            if template == "MinimalSliderWithSteppersTemplate" and options.modern then
+                f.Slider = frame(f, "Slider")
+                function f:Init(value, minimum, maximum, steps, formatters)
+                    self.steps, self.formatters = steps, formatters
+                    self.Slider:SetMinMaxValues(minimum, maximum)
+                    self.Slider:SetValueStep((maximum - minimum) / steps)
+                    self:SetValue(value)
+                end
+                function f:RegisterCallback(event, callback, owner)
+                    self.callback, self.callbackOwner, self.callbackEvent = callback, owner, event
+                end
+                function f:SetValue(value)
+                    self.Slider.value, self.value, self.rightLabel = value, value, self.formatters.right(value)
+                    if self.callback then self.callback(self.callbackOwner, value) end
+                end
+                function f:SetEnabled(value) self.enabled, self.Slider.enabled = value, value end
+                function f:Step(direction) self:SetValue(self.value + direction / self.steps) end
+                f.Slider.SetValue = function(_, value) f:SetValue(value) end
+            end
             return f
         end
         _G.hooksecurefunc = function(object, key, hook)
@@ -50,6 +103,7 @@ return function(test, equal)
         bar:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 4, -2)
         bar.onValue = function(value) scroll:SetVerticalScroll(value) end
         local state = { menu = menu, checks = checks, scroll = scroll, body = body, bar = bar, byID = {} }
+        state.shade = false
         local function head(text, x, y)
             local f = frame(checks)
             f.text, f.rule = text, frame(checks)
@@ -65,6 +119,11 @@ return function(test, equal)
             f.star:SetPoint("TOPLEFT", checks, "TOPLEFT", x + 300, y - 4)
             checks.boxes[#checks.boxes + 1] = f
             state.byID[id] = f
+            if id == "ext.OpenMapExploration.shadeAreas" then
+                f.row[2] = function() return state.shade end
+                f.row[3] = function(value) state.shade = value state.shadeCalls = (state.shadeCalls or 0) + 1 end
+                state.nativeShadeSetter = f.row[3]
+            end
             return f
         end
         local function nativeFill()
@@ -80,7 +139,13 @@ return function(test, equal)
                 options.sameColumn and nextY - 54 or 0)
             local base = options.sameColumn and nextY - 54 or 0
             box("ext.OpenMapExploration.hideMarkers", options.sameColumn and 0 or 350, base - 22, options.ownHeight or 22)
-            if options.otherExtension then box("ext.Other.setting", options.sameColumn and 0 or 350, base - 44) end
+            if not options.omitShade then
+                if options.separateShadeSection then state.shadeHead = head(label, options.sameColumn and 0 or 350, base - 54) end
+                box("ext.OpenMapExploration.shadeAreas", options.sameColumn and 0 or 350,
+                    base - (options.separateShadeSection and 76 or 44), options.shadeHeight or 22)
+                if options.wrongShadeHeader then state.shadeHead.text = "Unexpected shading section" end
+            end
+            if options.otherExtension then box("ext.Other.setting", options.sameColumn and 0 or 350, base - 98) end
             if options.wrongHeader then state.ownHead.text = "Unexpected section" end
             checks:SetHeight(250)
             body:SetHeight(410)
@@ -88,13 +153,21 @@ return function(test, equal)
             bar:SetValue(options.scroll or 0)
             scroll:SetVerticalScroll(options.scroll or 0)
         end
-        local mod = { SetupPanel = function() _G.OpenMapMenu = menu nativeFill() end }
+        local mod = { db = { explore = true }, SetupPanel = function() _G.OpenMapMenu = menu nativeFill() end }
         local adapter = { installed = true, upstream = { version = "v0.8.18",
             L = setmetatable({}, { __index = function(_, key)
                 if options.localized and key == "Unexplored areas" then return "Unerforschte Gebiete" end
                 return key
             end }) }, mod = mod }
         state.adapter, state.Fill = adapter, nativeFill
+        state.opacity, state.enabled = 0.4, true
+        adapter.getEnabled = function() return state.enabled end
+        adapter.getOpacity = function() return state.opacity end
+        adapter.setOpacity = function(value)
+            state.opacity = value
+            state.setterCalls = (state.setterCalls or 0) + 1
+            if adapter.refreshOpacitySlider then adapter.refreshOpacitySlider() end
+        end
         local ns = {}
         assert(loadfile("OpenMapMenu.lua"))("OpenMapExploration", ns)
         _G.OpenMapMenu = nil
@@ -103,28 +176,29 @@ return function(test, equal)
         equal(installed, true, reason)
         if not options.preexisting then mod.SetupPanel() end
         local ok, message = pcall(callback, state, ns)
-        _G.OpenMapMenu, _G.hooksecurefunc = oldMenu, oldHook
+        _G.OpenMapMenu, _G.hooksecurefunc, _G.CreateFrame, _G.MinimalSliderWithSteppersMixin = oldMenu, oldHook, oldCreate, oldMixin
         if not ok then error(message, 0) end
     end
     local function xy(object)
         local _, _, _, x, y = object:GetPoint(1)
         return x, y
     end
-    test("menu places native companion checkbox directly after exploration", function()
+    test("menu places shading directly after exploration followed by marker hiding", function()
         withMenu(function(s)
             local x, y = xy(s.byID["ext.OpenMapExploration.hideMarkers"])
-            equal(x, 0) equal(y, -67)
+            equal(x, 0) equal(y, -89)
+            equal(select(2, xy(s.byID["ext.OpenMapExploration.shadeAreas"])), -67)
             equal(s.ownHead:IsShown(), false)
             equal(s.ownHead.rule:IsShown(), false)
             equal(s.targetHead:IsShown(), true)
-            equal(select(2, xy(s.byID.terrain)), -121)
+            equal(select(2, xy(s.byID.terrain)), -193)
         end)
     end)
     test("menu moves the row star while leaving its native row callbacks intact", function()
         withMenu(function(s)
             local own = s.byID["ext.OpenMapExploration.hideMarkers"]
             local x, y = xy(own.star)
-            equal(x, 300) equal(y, -70)
+            equal(x, 300) equal(y, -92)
             equal(own.row.id, "ext.OpenMapExploration.hideMarkers")
         end)
     end)
@@ -132,9 +206,9 @@ return function(test, equal)
         withMenu(function(s)
             for _ = 1, 4 do
                 s.Fill()
-                equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -67)
+                equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -89)
                 s.scroll:SetVerticalScroll(30)
-                equal(select(2, xy(s.byID.terrain)), -121)
+                equal(select(2, xy(s.byID.terrain)), -193)
             end
         end)
     end)
@@ -143,20 +217,20 @@ return function(test, equal)
             equal(s.ownHead:IsShown(), true)
             local x, y = xy(s.byID["ext.Other.setting"])
             equal(x, 350) equal(y, -23)
-            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -67)
+            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -89)
         end, { otherExtension = true })
     end)
     test("menu handles source and target sections in the same native column", function()
         withMenu(function(s)
             equal(s.ownHead:IsShown(), false)
-            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -67)
-            equal(select(2, xy(s.byID.terrain)), -121)
+            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -89)
+            equal(select(2, xy(s.byID.terrain)), -193)
         end, { sameColumn = true })
     end)
     test("menu respects measured wrapped row heights after native resizing", function()
         withMenu(function(s)
-            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -89)
-            equal(select(2, xy(s.byID.terrain)), -176)
+            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -111)
+            equal(select(2, xy(s.byID.terrain)), -248)
         end, { targetHeight = 44, ownHeight = 55 })
     end)
     test("menu clamps final native scroll to the reduced overflow", function()
@@ -182,7 +256,157 @@ return function(test, equal)
         withMenu(function(s, ns)
             equal(ns.Menu.Install(s.adapter), true)
             s.Fill()
-            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -67)
+            equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -89)
         end)
+    end)
+    test("opacity slider sits below the companion row and updates saved percent live", function()
+        withMenu(function(s)
+            local row = s.adapter.opacitySlider
+            equal(row:IsShown(), true)
+            equal(select(1, xy(row)), 0)
+            equal(select(2, xy(row)), -114)
+            equal(row.value:GetText(), "40%")
+            equal(row.slider.step, 0.01)
+            equal(row.slider.minimum, 0)
+            equal(row.slider.maximum, 1)
+            equal(s.setterCalls, nil, "Filling must not invoke the setter")
+            row.slider:SetValue(0.423)
+            equal(s.opacity, 0.42)
+            equal(row.value:GetText(), "42%")
+            equal(s.setterCalls, 1)
+            row.slider:SetValue(0)
+            equal(s.opacity, 0)
+            row.slider:SetValue(1)
+            equal(s.opacity, 1)
+        end)
+    end)
+    test("opacity slider refreshes external changes and follows exploration switches", function()
+        withMenu(function(s)
+            local row = s.adapter.opacitySlider
+            s.opacity = 0.67
+            s.adapter.refreshOpacitySlider()
+            equal(row.slider:GetValue(), 0.67)
+            equal(row.value:GetText(), "67%")
+            equal(s.setterCalls, nil)
+            s.enabled = false
+            s.Fill()
+            equal(row.slider.enabled, false)
+            equal(row.alpha, 0.5)
+            s.enabled, s.adapter.mod.db.explore = true, false
+            s.Fill()
+            equal(row.slider.enabled, false)
+            s.adapter.mod.db.explore = true
+            s.Fill()
+            equal(row.slider.enabled, true)
+            equal(row.alpha, 1)
+            s.adapter.mod.Options = function()
+                return { openMapExplorationOutlineOpacity = { disabled = function() return true end } }
+            end
+            s.adapter.refreshOpacitySlider()
+            equal(row.slider.enabled, false, "Honor native options availability")
+        end)
+    end)
+    test("opacity slider uses native stepper widget fonts icon and percent beside track", function()
+        withMenu(function(s)
+            local row = s.adapter.opacitySlider
+            equal(row.minimal.template, "MinimalSliderWithSteppersTemplate")
+            equal(row.minimal.steps, 100)
+            equal(row.minimal.callbackEvent, "valueChanged")
+            equal(row.minimal.callbackOwner, row)
+            equal(row.minimal.rightLabel, "40%")
+            equal(row.value:IsShown(), false)
+            equal(row.label.font, "GameFontHighlight")
+            equal(row.value.font, "GameFontNormal")
+            equal(row.icon.texture, "Interface\\Icons\\Ability_Hunter_Pathfinding")
+            equal(row.border.texture, "Interface\\Buttons\\UI-Quickslot2")
+            equal(row:GetWidth(), 316)
+            equal(row:GetHeight(), 46)
+            local point, _, _, x, y = row.minimal:GetPoint(1)
+            equal(point, "TOPRIGHT") equal(x, -40) equal(y, -18)
+            equal(s.setterCalls, nil)
+            row.minimal:Step(1)
+            equal(s.opacity, 0.41)
+            equal(row.minimal.rightLabel, "41%")
+            equal(s.setterCalls, 1)
+            row.minimal:Step(-1)
+            equal(s.opacity, 0.4)
+            equal(s.setterCalls, 2)
+            s.opacity = 0.73
+            s.adapter.refreshOpacitySlider()
+            equal(row.minimal.rightLabel, "73%")
+            equal(s.setterCalls, 2, "Native refresh must not invoke setter")
+            s.enabled = false
+            s.adapter.refreshOpacitySlider()
+            equal(row.minimal.enabled, false)
+            equal(row.alpha, 1, "Native widget handles its disabled appearance")
+        end, { modern = true })
+    end)
+    test("opacity slider falls back when native stepper template is unavailable", function()
+        withMenu(function(s)
+            local row = s.adapter.opacitySlider
+            equal(row.minimal, nil)
+            equal(row.slider.template, "BackdropTemplate")
+            equal(row.value:IsShown(), true)
+            row.slider:SetValue(0.5)
+            equal(s.opacity, 0.5)
+            equal(row.value:GetText(), "50%")
+        end, { modern = true, unavailableTemplate = true })
+    end)
+    test("menu moves shade checkbox below native exploration with its setter and favorite", function()
+        withMenu(function(s)
+            local shade, own = s.byID["ext.OpenMapExploration.shadeAreas"], s.byID["ext.OpenMapExploration.hideMarkers"]
+            local sx, sy = xy(shade)
+            equal(sx, 0)
+            equal(sy, select(2, xy(s.byID.explore)) - s.byID.explore.hit:GetHeight())
+            equal(select(2, xy(own)), sy - shade.hit:GetHeight())
+            equal(select(1, xy(shade.star)), 300)
+            equal(select(2, xy(shade.star)), sy - 3)
+            equal(shade.row[3], s.nativeShadeSetter)
+            equal(shade.row[2](), false)
+            shade.row[3](true)
+            equal(s.shade, true)
+            equal(s.shadeCalls, 1)
+            s.enabled = false
+            s.Fill()
+            equal(s.byID["ext.OpenMapExploration.shadeAreas"].row[2](), true,
+                "Shading preference is independent of hidden markers")
+        end)
+    end)
+    test("menu merges both extension sections and preserves wrapped shading height", function()
+        withMenu(function(s)
+            equal(s.ownHead:IsShown(), false)
+            equal(s.shadeHead:IsShown(), false)
+            equal(s.shadeHead.rule:IsShown(), false)
+            local shade = s.byID["ext.OpenMapExploration.shadeAreas"]
+            equal(shade.hit:GetHeight(), 55)
+            equal(select(2, xy(s.byID.terrain)), -226)
+            for _ = 1, 3 do
+                s.Fill()
+                equal(select(2, xy(s.byID.terrain)), -226)
+            end
+        end, { separateShadeSection = true, shadeHeight = 55 })
+    end)
+    test("unknown shade heading leaves both native checkbox locations intact", function()
+        withMenu(function(s)
+            equal(type(s.adapter.menuReason), "string")
+            equal(s.ownHead:IsShown(), true)
+            equal(s.shadeHead:IsShown(), true)
+            equal(select(1, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), 350)
+            equal(select(1, xy(s.byID["ext.OpenMapExploration.shadeAreas"])), 350)
+            equal(s.adapter.opacitySlider:IsShown(), false)
+        end, { separateShadeSection = true, wrongShadeHeader = true })
+    end)
+    test("menu keeps marker hiding beside exploration when shade row is absent", function()
+        withMenu(function(s)
+            local own, opacity = s.byID["ext.OpenMapExploration.hideMarkers"], s.adapter.opacitySlider
+            equal(s.byID["ext.OpenMapExploration.shadeAreas"], nil)
+            equal(select(2, xy(own)), -67)
+            equal(select(2, xy(opacity)), -92)
+            equal(s.ownHead:IsShown(), false)
+            for _ = 1, 3 do
+                s.Fill()
+                equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -67)
+            end
+        end, { omitShade = true })
     end)
 end

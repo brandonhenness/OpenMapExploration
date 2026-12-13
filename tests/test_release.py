@@ -24,8 +24,9 @@ def source(root):
     (root / package.TOC).write_text("\n".join([
         "## Interface: 16001", "## Title: OpenMap Exploration", "## Version: 0.1.0-alpha.1",
         "## Dependencies: OpenMap", "## SavedVariables: OpenMapExplorationDB",
-        "OpenMapAdapter.lua", "OpenMapMenu.lua", "Core.lua", "",
+        "OpenMapShade.lua", "OpenMapAdapter.lua", "OpenMapMenu.lua", "Core.lua", "",
     ]), encoding="utf-8")
+    (root / "OpenMapShade.lua").write_text("local shade = {}\n", encoding="utf-8")
     (root / "OpenMapAdapter.lua").write_text("local adapter = {}\n", encoding="utf-8")
     (root / "OpenMapMenu.lua").write_text("local menu = {}\n", encoding="utf-8")
     (root / "Core.lua").write_text("local core = {}\n", encoding="utf-8")
@@ -54,7 +55,7 @@ class PackageTests(unittest.TestCase):
         package.build(self.root, second, "v0.1.0-beta.1")
         self.assertEqual(first.read_bytes(), second.read_bytes())
         contents = package.validate_zip(first, self.root, "v0.1.0-beta.1")
-        self.assertEqual(set(contents), {f"{package.ADDON}/{name}" for name in [package.TOC, "Core.lua", "OpenMapAdapter.lua", "OpenMapMenu.lua", "LICENSE"]})
+        self.assertEqual(set(contents), {f"{package.ADDON}/{name}" for name in [package.TOC, "Core.lua", "OpenMapShade.lua", "OpenMapAdapter.lua", "OpenMapMenu.lua", "LICENSE"]})
         self.assertIn(b"## Version: 0.1.0-beta.1", contents[package.ADDON + "/" + package.TOC])
 
     def test_extra_missing_traversal_and_duplicate_archive_entries_fail_closed(self):
@@ -402,6 +403,9 @@ class PublishedReleaseTests(unittest.TestCase):
         self.assertEqual(len(posts), 1)
 
     def test_published_main_uses_live_release_notes_and_existing_identity(self):
+        notes = self.root / "docs" / "release-notes-0.1.0.md"
+        notes.parent.mkdir()
+        notes.write_text("Local version notes must not replace the published description", encoding="utf-8")
         event_path = self.root / "event.json"
         event_path.write_text(json.dumps({"action": "published", "repository": {"full_name": "owner/addon"},
                                           "release": published_release()}))
@@ -412,6 +416,22 @@ class PublishedReleaseTests(unittest.TestCase):
             publish.main()
         self.assertEqual(distribution.call_args.args[3], "Actual GitHub release notes")
         self.assertEqual(distribution.call_args.kwargs["existing_release"]["id"], 17)
+
+    def test_tag_main_prefers_version_notes_and_falls_back_to_changelog(self):
+        changelog = self.root / "CHANGELOG.md"
+        changelog.write_text("Complete changelog with historical releases", encoding="utf-8")
+        notes = self.root / "docs" / "release-notes-0.1.0.md"
+        arguments = ["publish.py", "--tag", "v0.1.0", "--archive", str(self.archive), "--root", str(self.root)]
+        environment = {"RELEASE_ENABLED": "true", "GITHUB_REF": "refs/tags/v0.1.0", "GITHUB_EVENT_NAME": "push",
+                       "GITHUB_REPOSITORY": "owner/addon", "GITHUB_TOKEN": "fake"}
+        for specific in (False, True):
+            if specific:
+                notes.parent.mkdir()
+                notes.write_text("Only this version's release notes", encoding="utf-8")
+            with self.subTest(specific=specific), patch("sys.argv", arguments), patch.dict(os.environ, environment, clear=True), patch("tools.publish.validate_tag_source"), patch("tools.publish.GitHub", return_value=self.github), patch("tools.publish.publish") as distribution:
+                publish.main()
+            self.assertEqual(distribution.call_args.args[3], (notes if specific else changelog).read_text(encoding="utf-8"))
+            self.assertIsNone(distribution.call_args.kwargs["existing_release"])
 
     def test_existing_checksum_sidecar_bytes_are_preserved(self):
         checksum = self.archive.with_suffix(".zip.sha256")

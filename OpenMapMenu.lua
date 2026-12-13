@@ -1,9 +1,10 @@
--- A private, v0.8.18-only layout bridge. The public toggle stays registered so
--- OpenMap owns its checkbox, saved favorite id, clicks and appearance.
+-- A private, v0.8.18-only layout bridge. Public toggles stay registered so
+-- OpenMap owns their checkboxes, saved favorite ids, clicks and appearance.
 local _, ns = ...
 local Menu = {}
 ns.Menu = Menu
 local OWN_ID = "ext.OpenMapExploration.hideMarkers"
+local SHADE_ID = "ext.OpenMapExploration.shadeAreas"
 
 local function number(value)
     return type(value) == "number" and value == value and math.abs(value) < math.huge
@@ -21,10 +22,102 @@ local function relocate(item, parent, x, y)
     item.object:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
 end
 
+local function opacityRow(state)
+    local adapter = state.adapter
+    if type(adapter.getOpacity) ~= "function" or type(adapter.setOpacity) ~= "function" then return end
+    local row = CreateFrame("Frame", nil, state.checks)
+    row:Hide()
+    local icon = row:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(16, 16)
+    icon:SetPoint("TOPLEFT", row, "TOPLEFT", 4, -2)
+    icon:SetTexture("Interface\\Icons\\Ability_Hunter_Pathfinding")
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local border = row:CreateTexture(nil, "OVERLAY")
+    local frameAtlas = "UI-HUD-ActionBar-IconFrame"
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(frameAtlas) then
+        border:SetAtlas(frameAtlas)
+        border:SetAllPoints(icon)
+    else
+        border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+        local inset = 16 * 14 / 36
+        border:SetPoint("TOPLEFT", icon, "TOPLEFT", -inset, inset)
+        border:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", inset, -inset)
+    end
+    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    label:SetPoint("TOPLEFT", row, "TOPLEFT", 26, -2)
+    label:SetText("Area border opacity")
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(true)
+    local value = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    value:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -2)
+    value:SetWidth(44)
+    value:SetJustifyH("RIGHT")
+    local filling = false
+    local function snap(alpha) return math.floor(math.max(0, math.min(1, alpha)) * 100 + 0.5) / 100 end
+    local function shown(alpha) return ("%d%%"):format(math.floor(snap(alpha) * 100 + 0.5)) end
+    local function changed(alpha)
+        if filling then return end
+        alpha = snap(alpha)
+        value:SetText(shown(alpha))
+        if alpha ~= adapter.getOpacity() then adapter.setOpacity(alpha) end
+    end
+    -- Use the same client widget as OpenMap's own SliderRow, including steppers
+    -- and its percentage label beside the track. Older clients use its fallback.
+    local mixin = _G.MinimalSliderWithSteppersMixin
+    local ok, minimal = pcall(CreateFrame, "Frame", nil, row, "MinimalSliderWithSteppersTemplate")
+    local slider
+    if ok and minimal and minimal.Init and mixin and mixin.Label and mixin.Event then
+        slider = minimal.Slider
+        if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
+        minimal:SetHeight(28)
+        minimal:Init(adapter.getOpacity(), 0, 1, 100, { [mixin.Label.Right] = shown })
+        minimal:RegisterCallback(mixin.Event.OnValueChanged, function(_, alpha) changed(alpha) end, row)
+        value:Hide()
+        row.minimal = minimal
+    else
+        if ok and minimal then minimal:Hide() end
+        slider = CreateFrame("Slider", nil, row, "BackdropTemplate")
+        slider:SetOrientation("HORIZONTAL")
+        slider:SetHeight(16)
+        slider:SetBackdrop({
+            bgFile = "Interface\\Buttons\\UI-SliderBar-Background", edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
+            tile = true, tileSize = 8, edgeSize = 8, insets = { left = 3, right = 3, top = 6, bottom = 6 },
+        })
+        slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+        slider:SetMinMaxValues(0, 1)
+        slider:SetValueStep(0.01)
+        if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
+        slider:SetScript("OnValueChanged", function(_, alpha) changed(alpha) end)
+    end
+    function row:Fill()
+        filling = true
+        local alpha = adapter.getOpacity()
+        local control = row.minimal or slider
+        control:SetValue(alpha)
+        value:SetText(shown(alpha))
+        local on = not adapter.failed and adapter.getEnabled() and adapter.mod.db and adapter.mod.db.explore
+        if on and adapter.mod.Options then
+            local option = adapter.mod:Options().openMapExplorationOutlineOpacity
+            if option and option.disabled then
+                local disabled = option.disabled
+                if type(disabled) == "function" then disabled = disabled() end
+                on = not disabled
+            end
+        end
+        control:SetEnabled(on and true or false)
+        row:SetAlpha(row.minimal and 1 or (on and 1 or 0.5))
+        filling = false
+    end
+    row.slider, row.label, row.value, row.icon, row.border = slider, label, value, icon, border
+    state.opacityRow, adapter.opacitySlider = row, row
+    adapter.refreshOpacitySlider = function() if not state.disabled then row:Fill() end end
+    row:Fill()
+end
+
 local function plan(state)
     local checks = state.checks
     if type(checks.heads) ~= "table" or type(checks.boxes) ~= "table" then return end
-    local elements, target, own = {}, nil, nil
+    local elements, target, own, shade = {}, nil, nil, nil
     for _, head in ipairs(checks.heads) do
         if head:IsShown() then
             local item = point(head, checks)
@@ -42,6 +135,7 @@ local function plan(state)
             elements[#elements + 1] = item
             if box.row.id == "explore" then assert(not target, "Duplicate native exploration setting") target = item end
             if box.row.id == OWN_ID then assert(not own, "Duplicate companion setting") own = item end
+            if box.row.id == SHADE_ID then assert(not shade, "Duplicate shading setting") shade = item end
         end
     end
     if not target or not own then return end -- another tab, or the native exploration option is absent
@@ -67,19 +161,27 @@ local function plan(state)
     local label = state.adapter.upstream.L["Unexplored areas"]
     assert(target.section.head.object:GetText() == label and own.section.head.object:GetText() == label,
         "OpenMap exploration section changed")
-    if target.section == own.section then return end
-    local originalSection = own.section
-    for i, item in ipairs(originalSection.rows) do
-        if item == own then table.remove(originalSection.rows, i) break end
+    assert(not shade or shade.section.head.object:GetText() == label, "OpenMap shading section changed")
+    local movedSections = {}
+    for _, row in ipairs({ own, shade }) do
+        local original = row.section
+        for i, item in ipairs(original.rows) do
+            if item == row then table.remove(original.rows, i) break end
+        end
+        if original ~= target.section then movedSections[original] = true end
     end
     for i, item in ipairs(target.section.rows) do
-        if item == target then table.insert(target.section.rows, i + 1, own) break end
+        if item == target then
+            if shade then table.insert(target.section.rows, i + 1, shade) end
+            table.insert(target.section.rows, i + (shade and 2 or 1), own)
+            break
+        end
     end
-    local moves, tallest = {}, 0
+    local moves, removed, tallest, opacity = {}, {}, 0, nil
     for _, currentColumn in ipairs(columns) do
         local y, count = 0, 0
         for _, currentSection in ipairs(currentColumn.sections) do
-            if currentSection ~= originalSection or #currentSection.rows > 0 then
+            if not movedSections[currentSection] or #currentSection.rows > 0 then
                 -- The native panel's heading and inter-section spacing. Row
                 -- heights come from its rendered hit regions, including wrapping.
                 if count > 0 then y = y - 10 end
@@ -90,7 +192,19 @@ local function plan(state)
                     moves[#moves + 1] = { item = row.star, x = currentColumn.x + row.star.x - row.x,
                         y = y - 1 + row.star.y - row.y }
                     y = y - row.height
+                    if row == own and state.opacityRow then
+                        local width = target.star.x - target.x + 16
+                        assert(number(width) and width >= 80, "OpenMap menu column width changed")
+                        state.opacityRow.label:SetWidth(math.max(32, width - 32 - (state.opacityRow.minimal and 0 or 44)))
+                        local labelHeight = math.max(12, math.ceil(state.opacityRow.label:GetStringHeight()))
+                        local extra = math.max(0, labelHeight - 16)
+                        opacity = { x = currentColumn.x, y = y - 4,
+                            width = width, height = 46 + extra, extra = extra }
+                        y = y - opacity.height - 4
+                    end
                 end
+            else
+                removed[#removed + 1] = currentSection.head
             end
         end
         tallest = math.max(tallest, -y)
@@ -99,21 +213,40 @@ local function plan(state)
     local bodyHeight = height + (state.menu.sliders:IsShown() and state.menu.sliders:GetHeight() + 10 or 0)
     local viewport = state.scroll:GetHeight()
     assert(number(bodyHeight) and number(viewport) and viewport > 0, "OpenMap menu viewport changed")
-    return { moves = moves, removed = #originalSection.rows == 0 and originalSection.head or nil,
+    return { moves = moves, removed = removed, opacity = opacity,
         height = height, bodyHeight = math.max(bodyHeight, viewport), overflow = math.max(0, bodyHeight - viewport) }
 end
 
 local function apply(state, layout)
-    if not layout then state.overflow = nil return end
+    if not layout then
+        state.overflow = nil
+        if state.opacityRow then state.opacityRow:Hide() end
+        return
+    end
     local checks, scroll, body, bar = state.checks, state.scroll, state.body, state.bar
     local old = { checks = checks:GetHeight(), body = body:GetHeight(), shown = bar:IsShown(),
         value = bar:GetValue(), scroll = scroll:GetVerticalScroll() }
     old.minimum, old.maximum = bar:GetMinMaxValues()
     local removed = layout.removed
-    local ruleShown = removed and removed.object.rule:IsShown()
+    local ruleShown = {}
+    for _, heading in ipairs(removed) do ruleShown[heading] = heading.object.rule:IsShown() end
     local ok, err = pcall(function()
         for _, move in ipairs(layout.moves) do relocate(move.item, checks, move.x, move.y) end
-        if removed then removed.object:Hide() removed.object.rule:Hide() end
+        for _, heading in ipairs(removed) do heading.object:Hide() heading.object.rule:Hide() end
+        if state.opacityRow and layout.opacity then
+            local row, placement = state.opacityRow, layout.opacity
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", checks, "TOPLEFT", placement.x, placement.y)
+            row:SetSize(placement.width, placement.height)
+            local control = row.minimal or row.slider
+            control:ClearAllPoints()
+            control:SetPoint("TOPLEFT", row, "TOPLEFT", row.minimal and 0 or 6,
+                -(row.minimal and 18 or 24) - placement.extra)
+            control:SetPoint("TOPRIGHT", row, "TOPRIGHT", row.minimal and -40 or -6,
+                -(row.minimal and 18 or 24) - placement.extra)
+            row:Fill()
+            row:Show()
+        end
         checks:SetHeight(layout.height)
         body:SetHeight(layout.bodyHeight)
         bar:SetMinMaxValues(0, math.max(1, layout.overflow))
@@ -128,9 +261,9 @@ local function apply(state, layout)
         for _, move in ipairs(layout.moves) do
             pcall(relocate, move.item, checks, move.item.x, move.item.y)
         end
-        if removed then
-            pcall(removed.object.Show, removed.object)
-            pcall(removed.object.rule.SetShown, removed.object.rule, ruleShown)
+        for _, heading in ipairs(removed) do
+            pcall(heading.object.Show, heading.object)
+            pcall(heading.object.rule.SetShown, heading.object.rule, ruleShown[heading])
         end
         pcall(checks.SetHeight, checks, old.checks)
         pcall(body.SetHeight, body, old.body)
@@ -152,6 +285,7 @@ function Menu.Install(adapter)
     local state = { adapter = adapter }
     local function fail(reason)
         state.disabled = true
+        if state.opacityRow then state.opacityRow:Hide() end
         adapter.menuReason = tostring(reason)
         if type(adapter.mod.RefreshPanel) == "function" then pcall(adapter.mod.RefreshPanel, adapter.mod) end
     end
@@ -198,6 +332,7 @@ function Menu.Install(adapter)
             end
             assert(bar, "OpenMap menu scrollbar changed")
             state.menu, state.checks, state.body, state.scroll, state.bar = menu, checks, body, scroll, bar
+            opacityRow(state)
             hooksecurefunc(checks, "SetHeight", function() if not state.busy then state.pending = true end end)
             hooksecurefunc(scroll, "SetVerticalScroll", completed)
             state.pending = true

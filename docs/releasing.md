@@ -1,12 +1,26 @@
 # Releases
 
-Stable **0.1.0** is [published on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0).
+Stable **0.2.0** is being prepared with configurable subdued borders, native-style
+opacity controls, optional polygon shading and the revised exploration settings
+order. Publication is authorized; the tag workflow will validate the six-file
+Forever ZIP, create the GitHub Release, upload the same archive to CurseForge and
+record its confirmed file ID. The detailed client test matrix remains pending.
+
+Local release validation passed 111 Lua cases and 31 Python cases. Authenticated
+[preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143)
+verified the live approved Forever version mapping. CI and release setup now
+install Lua from Ubuntu's own package sources, avoiding unrelated third-party
+repository failures while retaining package signature checks.
+
+## Previous 0.1.0 distribution record
+
+Stable **0.1.0** was [published on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.1.0).
 The automatic distribution workflow uploaded the same validated Forever ZIP to
 CurseForge as **Release file 10234952**, currently **Under Review**. The new
 CurseForge project still awaits moderator approval before its public listing.
 The broader manual client test matrix remains pending.
 
-## Current distribution and configuration
+## Recorded 0.1.0 distribution and configuration
 
 - Source repository: [brandonhenness/OpenMapExploration](https://github.com/brandonhenness/OpenMapExploration).
 - Stable tag: **v0.1.0**, exact source `742964f9dbfaffb9dc84a491728e5612603dc757`.
@@ -85,11 +99,12 @@ must identify the checked-out, unmodified tracked source.
 
 Tag-push workflows test first, package with BigWigs, compare the archive members
 to source, stamp the manifest version, normalize the final ZIP and generate its
-SHA-256 sidecar. Only these five members are allowed:
+SHA-256 sidecar. Only these six members are allowed:
 
 ```text
 OpenMapExploration/
   OpenMapExploration.toc
+  OpenMapShade.lua
   OpenMapAdapter.lua
   OpenMapMenu.lua
   Core.lua
@@ -98,7 +113,8 @@ OpenMapExploration/
 
 OpenMap and its assets are never included. On a tag push, the publisher validates
 the downloaded workflow artifact against the tagged source and checksum again.
-It creates a draft GitHub Release, preserves immutable ZIP and checksum assets,
+It uses the matching `docs/release-notes-VERSION.md` when available (otherwise
+the changelog), creates a draft GitHub Release, preserves immutable ZIP and checksum assets,
 optionally uploads those **same ZIP bytes** to CurseForge, stores the confirmed
 file ID, then publishes the GitHub Release. Alpha/beta tags select the matching
 CurseForge channel and GitHub prerelease flag; stable tags such as `v0.1.0` select
@@ -141,15 +157,15 @@ in both `.pkgmeta` and upload metadata.
 
 For a later release, choose an unused semantic version, update its manifest and
 changelog, record the actual extent of client testing, validate, commit, then tag
-that exact reviewed source. For example, when preparing **0.1.1**:
+that exact reviewed source. For example, when preparing **0.2.1**:
 
 ```powershell
 python tools/package.py
 lua5.1 tests/run.lua
 python -m unittest discover -s tests -p 'test_*.py' -v
-python tools/package.py --version v0.1.1 --output dist/OpenMapExploration-v0.1.1-forever.zip
-git tag -a v0.1.1 -m 'OpenMap Exploration 0.1.1'
-git push origin v0.1.1
+python tools/package.py --version v0.2.1 --output dist/OpenMapExploration-v0.2.1-forever.zip
+git tag -a v0.2.1 -m 'OpenMap Exploration 0.2.1'
+git push origin v0.2.1
 ```
 
 Published **v0.1.0** is immutable: do not retag it or overwrite its distributed ZIP. Do not move any existing tag or replace an already distributed ZIP. Lua executable

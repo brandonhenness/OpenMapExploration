@@ -3,6 +3,9 @@
 local _, ns = ...
 local Adapter = {}
 ns.Adapter = Adapter
+local QUIET_COLOR = { 0.65, 0.65, 0.65 }
+local HOVER_ALPHA = 0.9
+Adapter.DEFAULT_OPACITY = 0.4
 
 local function finite(n)
     return type(n) == "number" and not (issecretvalue and issecretvalue(n))
@@ -47,12 +50,56 @@ function Adapter.New(api, upstream)
 end
 
 function Adapter:ClearTooltip()
+    if self.hover and self.hover.suppressed and not self.failed then self:StyleOutline(self.hover, false) end
+    if self.hover then self:StyleShade(self.hover, false) end
     if self.hover and GameTooltip:IsOwned(self.tooltipOwner) then GameTooltip:Hide() end
     self.hover = nil
     if self.tooltipOwner then self.tooltipOwner:Hide() end
 end
 
+function Adapter:FailShading(reason)
+    self.shadingFailed, self.shadingReason = true, tostring(reason)
+    if self.shading then pcall(self.shading.Clear, self.shading) end
+    self.shading = nil
+end
+
+function Adapter:StyleShade(record, highlight)
+    if self.shadingFailed then return end
+    local shown = self.getShading and self.getShading() and self:LayerActive()
+        and record.set.on and record.set.frame:IsVisible() and #record.paths > 0
+    if not self.shading and shown then
+        if not ns.Shade or type(ns.Shade.New) ~= "function" then
+            self:FailShading("Exploration shading module is unavailable") return
+        end
+        local ok, renderer = pcall(ns.Shade.New, self.S)
+        if not ok then self:FailShading(renderer) return end
+        self.shading = renderer
+    end
+    if self.shading then
+        local method = shown and self.shading.Show or self.shading.Hide
+        local ok, reason = pcall(method, self.shading, record, highlight)
+        if not ok then self:FailShading(reason) end
+    end
+end
+
+function Adapter:StyleOutline(record, highlight)
+    local alpha = highlight and HOVER_ALPHA or self.getOpacity()
+    if record.outlineMode == highlight and record.outlineAlpha == alpha then return end
+    record.outlineMode, record.outlineAlpha = highlight, alpha
+    for _, entry in ipairs(record.lines) do
+        local color = highlight and entry.color or QUIET_COLOR
+        entry.line:SetVertexColor(color[1], color[2], color[3], alpha)
+    end
+end
+
 function Adapter:Restore(record)
+    if record.outlineMode ~= nil then
+        for _, entry in ipairs(record.lines) do
+            -- Retain the native setter for rollback if the live contract changes.
+            entry.setColor(entry.line, unpack(entry.color))
+        end
+        record.outlineMode, record.outlineAlpha = nil, nil
+    end
     if record.suppressed then
         record.pin:SetAlpha(record.alpha)
         record.pin:EnableMouse(record.mouse)
@@ -66,6 +113,7 @@ function Adapter:Fail(reason)
     for _, state in pairs(self.sets) do
         for _, record in ipairs(state.records) do self:Restore(record) end
     end
+    if self.shading then pcall(self.shading.Clear, self.shading) end
     self.sets, self.visible = {}, {}
     if self.tracker then self.tracker:Hide() end
     -- Installed wrappers now just forward to their originals; never retry a broken
@@ -82,18 +130,34 @@ function Adapter:Drop(set)
     local state = self.sets[set]
     if not state then return end
     if self.hover and self.hover.set == set then self:ClearTooltip() end
-    for _, record in ipairs(state.records) do self:Restore(record) end
+    for _, record in ipairs(state.records) do
+        self:Restore(record)
+        if self.shading then
+            local ok, reason = pcall(self.shading.Drop, self.shading, record)
+            if not ok then self:FailShading(reason) end
+        end
+    end
     for i = #self.visible, 1, -1 do
         if self.visible[i].set == set then table.remove(self.visible, i) end
     end
     if #self.visible == 0 then self.tracker:Hide() end
-    state.records, state.pending = {}, {}
+    state.records, state.pending, state.pendingLines = {}, {}, {}
 end
 
-function Adapter:TrackPath(set, path)
+function Adapter:TrackPath(set, path, firstLine)
     local state = self.sets[set]
     if not state then return end
     if not validPath(path) then error("Exploration path contract changed") end
+    if #set.lines - firstLine + 1 ~= #path / 2 - 1 then error("Exploration outline contract changed") end
+    for i = firstLine, #set.lines do
+        local line = set.lines[i]
+        if type(line.GetVertexColor) ~= "function" or type(line.SetVertexColor) ~= "function" then
+            error("Exploration outline contract changed")
+        end
+        local color = { line:GetVertexColor() }
+        for j = 1, 4 do if not finite(color[j]) then error("Exploration outline color changed") end end
+        state.pendingLines[#state.pendingLines + 1] = { line = line, color = color, setColor = line.SetVertexColor }
+    end
     state.pending[#state.pending + 1] = path
 end
 
@@ -102,7 +166,7 @@ function Adapter:TrackPin(set, pin)
     if not state then return end
     -- A few native entries (indoor locations) have no boundary at all. Retain
     -- their original marker rather than removing their only interaction.
-    local record = { pin = pin, set = set, mapID = state.mapID, paths = state.pending,
+    local record = { pin = pin, set = set, mapID = state.mapID, paths = state.pending, lines = state.pendingLines,
         left = math.huge, right = -math.huge, top = math.huge, bottom = -math.huge }
     for _, path in ipairs(record.paths) do
         for i = 1, #path, 2 do
@@ -110,23 +174,30 @@ function Adapter:TrackPin(set, pin)
             record.top, record.bottom = math.min(record.top, path[i + 1]), math.max(record.bottom, path[i + 1])
         end
     end
-    state.pending = {}
+    state.pending, state.pendingLines = {}, {}
     state.records[#state.records + 1] = record
 end
 
-function Adapter:Active()
-    return not self.failed and self.getEnabled() and self.mod.db and self.mod.db.explore
+function Adapter:LayerActive()
+    return not self.failed and self.mod.db and self.mod.db.explore
         and self.api.Showing() == "stitched" and not self.mod.instanceWorldHidden
+end
+
+function Adapter:Active()
+    return self.getEnabled() and self:LayerActive()
 end
 
 function Adapter:Sync()
     local active = self:Active()
     local visible = self.visible
     for i = #visible, 1, -1 do visible[i] = nil end
-    -- Validate the complete batch before touching ANY native pin. Metadata and
+    -- Validate the complete batch before touching ANY native pin or line. Metadata and
     -- scripts are assigned by BuildZone only after S.AddPin has returned.
     for set, state in pairs(self.sets) do
-        if #state.pending ~= 0 or #state.records ~= #set.pins then error("Exploration set contract changed") end
+        if #state.pending ~= 0 or #state.pendingLines ~= 0 or #state.records ~= #set.pins then
+            error("Exploration set contract changed")
+        end
+        local lineIndex = 0
         for i, record in ipairs(state.records) do
             local pin = record.pin
             if set.pins[i] ~= pin or pin.mapID ~= state.mapID or type(pin.area) ~= "number"
@@ -134,7 +205,14 @@ function Adapter:Sync()
                 or type(pin:GetScript("OnLeave")) ~= "function" or type(pin.GetAlpha) ~= "function"
                 or type(pin.SetAlpha) ~= "function" or type(pin.IsMouseEnabled) ~= "function"
                 or type(pin.EnableMouse) ~= "function" then error("Exploration marker contract changed") end
+            for _, entry in ipairs(record.lines) do
+                lineIndex = lineIndex + 1
+                if set.lines[lineIndex] ~= entry.line or type(entry.line.SetVertexColor) ~= "function" then
+                    error("Exploration outline contract changed")
+                end
+            end
         end
+        if lineIndex ~= #set.lines then error("Exploration outline contract changed") end
     end
     for set, state in pairs(self.sets) do
         local shown = active and set.on and set.frame:IsVisible()
@@ -146,10 +224,12 @@ function Adapter:Sync()
                     record.pin:SetAlpha(0)
                     record.pin:EnableMouse(false)
                 end
+                self:StyleOutline(record, record == self.hover and shown)
                 if shown then visible[#visible + 1] = record end
             else
                 self:Restore(record)
             end
+            self:StyleShade(record, active and record == self.hover and shown)
         end
     end
     table.sort(visible, regionOrder)
@@ -204,6 +284,8 @@ function Adapter:Hover()
     self:ClearTooltip()
     if hit then
         self.hover = hit
+        self:StyleOutline(hit, true)
+        self:StyleShade(hit, true)
         -- SpotEnter's verified contract uses only area/mapID. A tiny inert owner
         -- lets its original formatting work even when the native dot's cell is
         -- culled beyond the viewport. It captures no mouse or map interaction.
@@ -214,7 +296,7 @@ function Adapter:Hover()
     end
 end
 
-function Adapter:Install(getEnabled)
+function Adapter:Install(getEnabled, getOpacity, getShading)
     if self.installed then return not self.failed, self.reason end
     local api, upstream = self.api, self.upstream
     if type(api) ~= "table" or api.major ~= 1 or api.version ~= 7 or type(upstream) ~= "table"
@@ -248,9 +330,11 @@ function Adapter:Install(getEnabled)
         keys[key] = achievement[1]
     end
     self.mod, self.S, self.getEnabled, self.installed = mod, S, getEnabled, true
+    self.getOpacity = getOpacity or function() return Adapter.DEFAULT_OPACITY end
+    self.getShading = getShading or function() return false end
     for key, mapID in pairs(keys) do
         local set = S.GetPinSet(key)
-        if set then self.sets[set] = { mapID = mapID, records = {}, pending = {} } end
+        if set then self.sets[set] = { mapID = mapID, records = {}, pending = {}, pendingLines = {} } end
     end
     self.tooltipOwner = CreateFrame("Frame", nil, UIParent)
     self.tooltipOwner:SetSize(1, 1)
@@ -269,13 +353,14 @@ function Adapter:Install(getEnabled)
     S.PinSet = function(key, ...)
         local set = pinSet(key, ...)
         if not self.failed and keys[key] and not self.sets[set] then
-            self.sets[set] = { mapID = keys[key], records = {}, pending = {} }
+            self.sets[set] = { mapID = keys[key], records = {}, pending = {}, pendingLines = {} }
         end
         return set
     end
     S.AddPath = function(set, path, ...)
+        local firstLine = not self.failed and self.sets[set] and #set.lines + 1
         local result = addPath(set, path, ...)
-        self:Guard(self.TrackPath, set, path)
+        self:Guard(self.TrackPath, set, path, firstLine)
         return result
     end
     S.AddPin = function(set, ...)

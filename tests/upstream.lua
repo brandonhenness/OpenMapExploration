@@ -7,6 +7,15 @@ return function(test, equal)
         print("SKIP native Explore.lua smoke test (set OPENMAP_SOURCE)")
         return
     end
+    local function color(lines, r, g, b, a)
+        for _, line in ipairs(lines) do
+            local lr, lg, lb, la = line:GetVertexColor()
+            equal(lr, r, "native outline red")
+            equal(lg, g, "native outline green")
+            equal(lb, b, "native outline blue")
+            equal(la, a, "native outline opacity")
+        end
+    end
     local function smoke(callback)
         local names = { "CreateFrame", "GameTooltip", "GameTooltip_Hide", "UIParent", "WorldMapFrame",
             "C_Map", "C_MapExplorationInfo", "C_Timer", "GetAchievementInfo", "CreateVector2D",
@@ -34,6 +43,8 @@ return function(test, equal)
             end
             function f:SetAlpha(value) self.alpha = value end
             function f:GetAlpha() return self.alpha end
+            function f:SetVertexColor(r, g, b, a) self.color = { r, g, b, a } end
+            function f:GetVertexColor() return unpack(self.color) end
             function f:EnableMouse(value) self.mouse = value end
             function f:IsMouseEnabled() return self.mouse end
             function f:GetParent() return self.parent end
@@ -86,7 +97,7 @@ return function(test, equal)
         function S.PinSet(key, minZoom)
             local set = state.sets[key]
             if not set then
-                set = { frame = frame(map), pins = {}, lines = {}, pool = {}, on = true, minZoom = minZoom }
+                set = { frame = frame(map), pins = {}, lines = {}, pool = {}, linePool = {}, on = true, minZoom = minZoom }
                 set.frame.set = set
                 state.sets[key] = set
             end
@@ -94,9 +105,18 @@ return function(test, equal)
         end
         function S.ClearPinSet(set)
             for _, pin in ipairs(set.pins) do pin:Hide() set.pool[#set.pool + 1] = pin end
+            for _, line in ipairs(set.lines) do line:Hide() set.linePool[#set.linePool + 1] = line end
             wipe(set.pins) wipe(set.lines)
         end
-        function S.AddPath(set, points) set.lines[#set.lines + 1] = points end
+        function S.AddPath(set, points, thickness, r, g, b, a)
+            for i = 3, #points - 1, 2 do
+                local line = table.remove(set.linePool) or frame(set.frame)
+                line.points, line.thickness = points, thickness or 3
+                line:SetVertexColor(r or 1, g or 1, b or 1, a or 1)
+                line:Show()
+                set.lines[#set.lines + 1] = line
+            end
+        end
         function S.AddPin(set, u, v)
             local pin = table.remove(set.pool) or frame(set.frame)
             pin.u, pin.v = u, v
@@ -167,13 +187,15 @@ return function(test, equal)
             local set = s.sets.explore1411
             equal(s.adapter.failed, false, s.adapter.reason)
             equal(#set.pins, 2)
-            equal(#set.lines, 1)
+            equal(#set.lines, 6)
             equal(set.pins[1]:GetAlpha(), 0)
             equal(set.pins[1]:IsMouseEnabled(), false)
             equal(set.pins[2]:GetAlpha(), 1)
             equal(set.pins[2]:IsMouseEnabled(), true)
             equal(s.sets.exploreCount.pins[1]:GetAlpha(), 1)
+            color(set.lines, 0.65, 0.65, 0.65, 0.4)
             s:Hover(0.2, 0.2)
+            color(set.lines, 1, 0.82, 0.25, 0.9)
             equal(s.tip.lines[1], "Fictional Area 501")
             equal(s.tip.lines[2], "Explore Fictional Zone 0/2")
             local shows = s.tip.shows
@@ -181,7 +203,9 @@ return function(test, equal)
             equal(s.tip.shows, shows, "view updates must not rebuild tooltip")
             s:Hover(0.5, 0.5)
             equal(s.tip:IsShown(), false, "native concave cutout")
+            color(set.lines, 0.65, 0.65, 0.65, 0.4)
             s:Enabled(false)
+            color(set.lines, 1, 0.82, 0.25, 0.55)
             equal(set.pins[1]:GetAlpha(), 1)
             equal(set.pins[1]:IsMouseEnabled(), true)
         end)
@@ -202,6 +226,9 @@ return function(test, equal)
             s:Hover()
             equal(#set.pins, 0)
             equal(s.tip:IsShown(), false)
+            equal(#set.lines, 0)
+            equal(#set.linePool, 6)
+            color(set.linePool, 1, 0.82, 0.25, 0.55)
         end)
     end)
 
@@ -212,9 +239,11 @@ return function(test, equal)
             s:View(2)
             s:Hover()
             equal(s.tip:IsShown(), false)
+            color(s.sets.explore1411.lines, 0.65, 0.65, 0.65, 0.4)
             s:View(4)
             s:Hover()
             equal(s.tip:IsShown(), true)
+            color(s.sets.explore1411.lines, 1, 0.82, 0.25, 0.9)
             s.mod.db.explore = false
             s.mod.RefreshExplore()
             s:Hover()
