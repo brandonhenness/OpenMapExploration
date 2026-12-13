@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "version": "0.2.0",
   "releaseType": "release",
-  "status": "github-published-curseforge-upload-confirmed",
+  "status": "github-and-curseforge-published",
   "publicationAuthorized": true,
   "github": {
     "repository": "brandonhenness/OpenMapExploration",
@@ -43,7 +43,7 @@
     "releaseType": "release",
     "moderationStatus": null,
     "moderationStatusVerified": false,
-    "publicListingAvailabilityVerified": false,
+    "publicListingAvailabilityVerified": true,
     "projectPublicListingAvailabilityVerified": true,
     "receiptURL": "https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json",
     "cdnURL": "https://edge.forgecdn.net/files/10265/319/OpenMapExploration-v0.2.0-forever.zip",
@@ -55,7 +55,16 @@
       "type": "requiredDependency",
       "submissionMetadataVerified": true,
       "portalConfigurationVerified": false
-    }
+    },
+    "publicationConfirmed": true,
+    "publicFileURL": "https://www.curseforge.com/wow/addons/openmap-exploration/files/10265319",
+    "publicMainFileVersion": "0.2.0",
+    "projectDescriptionUpdated": true,
+    "projectDescriptionSaveConfirmed": true,
+    "projectDescriptionPersistedAfterReload": true,
+    "projectDescriptionPubliclyVerified": true,
+    "projectDescriptionSourcePath": "docs/curseforge-description.md",
+    "publicVerificationTimeUTC": "2026-12-13T02:28:29.523984+00:00"
   },
   "game": {
     "name": "World of Warcraft",
@@ -97,6 +106,7 @@
     "The official workflow ZIP is the distribution identity; a local development ZIP may have different compression bytes while matching all source members.",
     "The upload receipt and byte-identical CDN download confirm API acceptance; new-file moderation and public listing status were not verified.",
     "The CurseForge project public page was accessible and still listed 0.1.0 when checked; browser access to the author portal was unavailable.",
-    "Published v0.1.0 archives and tags remain unchanged."
+    "Published v0.1.0 archives and tags remain unchanged.",
+    "Subsequent native Edge author-portal access succeeded. The updated 0.2.0 project description was saved, persisted after reload, and rendered on the public page. The public main file was verified as 0.2.0 / 10265319."
   ]
 }

@@ -11,7 +11,7 @@
 
 Released with the menu ordered **Show places to explore → Shade unexplored areas → Hide exploration markers → Area border opacity**. Earlier client checks cover the addon and opacity adjustment; detailed new fill, final menu arrangement, combat and performance checks remain pending. The prior **0.1.0** archives are unchanged.
 
-Published [v0.2.0 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0) and uploaded the exact same six-file ZIP to CurseForge as **Release file 10265319** for Forever **1.60.1**. The [upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json) confirms acceptance, and GitHub/CurseForge CDN downloads match byte-for-byte. The public CurseForge project still listed 0.1.0 when checked; the new file's public listing and moderation status remain unconfirmed.
+Published [v0.2.0 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.0) and on [CurseForge as Release file 10265319](https://www.curseforge.com/wow/addons/openmap-exploration/files/10265319) for Forever **1.60.1**. The [upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json) confirms acceptance, and GitHub/CurseForge CDN downloads match byte-for-byte. Subsequent browser verification confirmed 0.2.0 as the public main file and the updated project description with shading, opacity controls and the revised setting order.
 
 ## 0.1.0 — 2026-12-11
 

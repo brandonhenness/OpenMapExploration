@@ -8,8 +8,10 @@ shading and the revised exploration settings order. The
 completed validation and publication, confirming CurseForge **file 10265319** on
 the **Release** channel for Forever **1.60.1**. The
 [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.0/curseforge-upload-receipt.json)
-records its immutable identity. New-file public listing and moderation status
-were not verified; the detailed client test matrix remains pending.
+records its immutable identity. Subsequent browser verification confirmed
+[0.2.0 as the public main file](https://www.curseforge.com/wow/addons/openmap-exploration/files/10265319).
+The author portal accepted the updated project description, which was verified
+after reloading and on the public page. The detailed client test matrix remains pending.
 
 Local and hosted release validation passed 111 Lua cases and 31 Python cases. Authenticated
 [preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49053606143)
