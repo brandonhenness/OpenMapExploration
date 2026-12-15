@@ -6,6 +6,8 @@
 - Replace the exact-version allowlist with a shared minimum of **OpenMap v0.8.18+** for stable releases, requiring API major 1 and API version 7 or newer. Keep the existing feature and structure checks so compatible updates continue working and incompatible integrations retain native behavior.
 - Test against pinned v0.8.18 and v0.8.19 sources using their actual versions, and cover newer version numbers without changing saved settings.
 
+Published [v0.2.2 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.2) and uploaded the same ZIP to CurseForge as **Release file 10322985** for Forever **1.60.1**. The [receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.2/curseforge-upload-receipt.json) confirms acceptance; GitHub and CurseForge CDN archives match byte-for-byte. Public listing and moderation remain unverified. Local and hosted checks passed **125 Lua cases per tested OpenMap version and 31 Python cases**; client confirmation remains pending.
+
 ## 0.2.1 — 2026-12-12
 
 - Add a saved **Area shading opacity** slider directly below **Shade unexplored areas**, using the same native style as OpenMap's other sliders. Adjust the fill immediately from 0–100% in 1% steps, independently of border opacity; the account-wide default is 16%.

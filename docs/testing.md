@@ -4,10 +4,10 @@
 
 On **2026-12-15**, the installed OpenMap was **v0.8.19**. Its unchanged API and
 exploration contracts were rejected by the companion's exact v0.8.18 checks.
-The development compatibility fix requires stable OpenMap v0.8.18 or newer,
+Release **0.2.2** requires stable OpenMap v0.8.18 or newer,
 API major 1/version 7 or newer, and the existing feature and structure checks.
 It preserves the existing settings. New client confirmation after `/reload`
-is pending; the published 0.2.1 archive remains unchanged.
+remains pending.
 
 The installed Forever OpenMap **v0.8.18** manifest was inspected on **2026-12-11** and declares interface **`16001`**. Source inspection and automated fixtures are development validation. The user installed the initial build and reported that it looked good except for the duplicate settings heading, which was visible in their genuine screenshot. This is a limited client smoke check; it does not establish detailed tooltip, performance, combat or compatibility results.
 
@@ -32,6 +32,14 @@ opacity. Hover uses 1.25 times the selected alpha, capped at 100%; 0% stays
 transparent. Both opacity sliders use the same native control style.
 
 ## Automated checks
+
+Stable **0.2.2** passed **125 Lua cases against each of OpenMap v0.8.18 and
+v0.8.19**, **31 Python cases**, compilation of **11 Lua files**, syntax checks
+for **7 Bash workflow blocks**, and manifest/ZIP validation. Authenticated
+[preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49511640490),
+[hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49511855750)
+and the [release workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/49512115436)
+all succeeded. Client confirmation remains separate and pending.
 
 Stable **0.2.1** passed **120 Lua tests and 31 Python tests**, compilation of all
 **10 Lua files**, and manifest/ZIP validation. Authenticated
@@ -128,6 +136,18 @@ Every specific row below remains **pending** until someone records that check in
 Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+Stable **0.2.2** was published on **2026-12-15** at `2026-12-15T09:52:03Z`
+from source `f4de39a3a1d651bffbbe188dbb3de525f4ce3659`. GitHub Release
+**482987234** is regular and published; CurseForge accepted **Release file
+10322985** for Forever **1.60.1**. The release body matches the versioned notes.
+Verification at `2026-12-15T09:52:44.528033+00:00` confirmed matching GitHub and
+HTTP-200 CurseForge CDN bytes, all **six members** matching source: **27,761 bytes**,
+SHA-256 `502539eebf37a5085a05d82c9053ef562b4f595ee6492cb971146e878ce4644a`.
+All six official files were installed and byte-verified after checking the backup
+under `.research/install-backups/release-0.2.2-20261215T094857Z/`. Public listing,
+moderation and fresh client checks remain unverified; the project description is
+prepared locally only. See the [0.2.2 ledger](releases/0.2.2.json).
 
 For the revised **minimum-version policy** on **2026-12-15**, **125 Lua cases
 passed against each of v0.8.18 and installed v0.8.19**, and all **11 Lua files**

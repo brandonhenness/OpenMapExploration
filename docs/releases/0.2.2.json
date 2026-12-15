@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.2",
+  "releaseType": "release",
+  "status": "github-published-curseforge-upload-confirmed",
+  "publicationAuthorized": true,
+  "github": {
+    "repository": "brandonhenness/OpenMapExploration",
+    "sourceCommit": "f4de39a3a1d651bffbbe188dbb3de525f4ce3659",
+    "tag": "v0.2.2",
+    "releaseID": 482987234,
+    "releaseURL": "https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.2",
+    "draft": false,
+    "prerelease": false,
+    "publicationConfirmed": true,
+    "publicationTimeUTC": "2026-12-15T09:52:03Z",
+    "ciRun": {
+      "id": 49511855750,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49511855750"
+    },
+    "preflightRun": {
+      "id": 49511640490,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49511640490"
+    },
+    "releaseWorkflowRun": {
+      "id": 49512115436,
+      "conclusion": "success",
+      "url": "https://github.com/brandonhenness/OpenMapExploration/actions/runs/49512115436",
+      "validateJob": "success",
+      "publishJob": "success"
+    },
+    "releaseNotesMatchVersionedSource": true
+  },
+  "curseforge": {
+    "projectID": 1868632,
+    "slug": "openmap-exploration",
+    "projectURL": "https://www.curseforge.com/wow/addons/openmap-exploration",
+    "fileID": 10322985,
+    "fileURL": "https://authors.curseforge.com/#/projects/1868632/files/10322985",
+    "publicFileURL": "https://www.curseforge.com/wow/addons/openmap-exploration/files/10322985",
+    "uploadConfirmed": true,
+    "releaseType": "release",
+    "moderationStatus": null,
+    "moderationStatusVerified": false,
+    "publicListingAvailabilityVerified": false,
+    "publicationConfirmed": false,
+    "receiptURL": "https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.2/curseforge-upload-receipt.json",
+    "cdnURL": "https://edge.forgecdn.net/files/10322/985/OpenMapExploration-v0.2.2-forever.zip",
+    "cdnHTTPStatus": 200,
+    "cdnAvailabilityVerified": true,
+    "projectDescriptionPreparedPath": "docs/curseforge-description.md",
+    "projectDescriptionUpdatedForThisVersion": false
+  },
+  "game": {
+    "name": "World of Warcraft",
+    "flavor": "Forever",
+    "versionName": "1.60.1",
+    "interface": 16001,
+    "gameVersionID": 17053,
+    "gameVersionTypeID": 88568,
+    "numericMappingVerified": true
+  },
+  "artifact": {
+    "path": "dist/OpenMapExploration-v0.2.2-forever.zip",
+    "filename": "OpenMapExploration-v0.2.2-forever.zip",
+    "bytes": 27761,
+    "sha256": "502539eebf37a5085a05d82c9053ef562b4f595ee6492cb971146e878ce4644a",
+    "memberCount": 6,
+    "allMembersMatchSource": true,
+    "githubAndCurseForgeBytesMatch": true,
+    "state": "uploaded-verified",
+    "verifiedAtUTC": "2026-12-15T09:52:44.528033+00:00",
+    "verificationRecordPath": ".research/0.2.2-distribution-verification.json"
+  },
+  "validation": {
+    "luaCasesPassed": 125,
+    "pythonCasesPassed": 31,
+    "luaFilesCompiled": 11,
+    "fullManualMatrixCompleted": false,
+    "newShadingVisualCheckCompleted": false,
+    "nativeVersionsTested": [
+      "v0.8.18",
+      "v0.8.19"
+    ],
+    "luaCasesArePerVersion": true,
+    "bashWorkflowBlocksChecked": 7
+  },
+  "localInstall": {
+    "matchesPublishedArchive": true,
+    "backupPath": ".research/install-backups/release-0.2.2-20261215T094857Z/"
+  },
+  "notes": [
+    "Stable OpenMap v0.8.18+ requires API major 1/version 7+ and the integration features used by the companion; preferences are preserved.",
+    "Actual v0.8.18 and v0.8.19 native sources were tested; later version numbers are admitted subject to the existing compatibility checks.",
+    "API acceptance and matching CDN bytes do not establish public listing or moderation approval.",
+    "The project description is prepared locally only; the file-specific release changelog describes the compatibility fix."
+  ]
+}
