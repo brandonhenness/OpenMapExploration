@@ -7,6 +7,7 @@ return function(test, equal)
         print("SKIP native Explore.lua smoke test (set OPENMAP_SOURCE)")
         return
     end
+    local version = assert(loadfile("tests/native_version.lua"))()(source)
     local function color(lines, r, g, b, a)
         for _, line in ipairs(lines) do
             local lr, lg, lb, la = line:GetVertexColor()
@@ -145,7 +146,7 @@ return function(test, equal)
         function mod:IsSketching() return false end
         function mod.PinMode() return false end
         function mod.OwnCanvas() return nil end
-        local upstream = { Client = "Forever", version = "v0.8.18", MapStitch = S,
+        local upstream = { Client = "Forever", version = version, MapStitch = S,
             L = setmetatable({}, { __index = function(_, key) return key end }),
             MapExplore = { achievements = { [100] = { 1411, 1 } }, pieces = { [1] = {
                 ["10:10:0:0"] = { 100, { 501 }, 0.2, 0.2, outline },

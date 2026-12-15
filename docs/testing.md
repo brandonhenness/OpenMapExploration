@@ -2,6 +2,13 @@
 
 ## Current status
 
+On **2026-12-15**, the installed OpenMap was **v0.8.19**. Its unchanged API and
+exploration contracts were rejected by the companion's exact v0.8.18 checks.
+The development compatibility fix requires stable OpenMap v0.8.18 or newer,
+API major 1/version 7 or newer, and the existing feature and structure checks.
+It preserves the existing settings. New client confirmation after `/reload`
+is pending; the published 0.2.1 archive remains unchanged.
+
 The installed Forever OpenMap **v0.8.18** manifest was inspected on **2026-12-11** and declares interface **`16001`**. Source inspection and automated fixtures are development validation. The user installed the initial build and reported that it looked good except for the duplicate settings heading, which was visible in their genuine screenshot. This is a limited client smoke check; it does not establish detailed tooltip, performance, combat or compatibility results.
 
 Version **0.1.0-alpha.2** addresses the heading with a checked private menu adapter: the same native checkbox is placed below **Show places to explore** in the existing section. The user subsequently reported that the revised build was good and authorized CurseForge publication. This confirms the general appearance and setting placement; detailed scrolling, resizing, combat, tooltip and compatibility checks remain pending. See the [integration notes](openmap-integration.md) for the private contracts and separate-section fallback.
@@ -46,7 +53,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 python tools/package.py --output dist/OpenMapExploration-dev-forever.zip
 ```
 
-CI additionally runs `luac5.1 -p` on runtime and test Lua files. It fetches only the audited upstream exploration and menu modules at commit `c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee`, verifies their SHA-256 hashes, and runs the native-source smoke cases. The Lua harness loads the real companion modules into isolated fixtures for WoW frames, tooltips and the inspected OpenMap contracts. Python release tests use temporary archives and fake HTTP transports; they do not publish files.
+CI additionally runs `luac5.1 -p` on runtime and test Lua files. It fetches only the audited upstream exploration and menu modules at commits `c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee` (v0.8.18) and `bd241ab0569f8c37ac732295188cbb5a3e70d43f` (v0.8.19), verifies their SHA-256 hashes, and runs the Lua suite against each. The Lua harness loads the real companion modules into isolated fixtures for WoW frames, tooltips and the inspected OpenMap contracts. Python release tests use temporary archives and fake HTTP transports; they do not publish files.
 
 Runtime checks cover default initialization, saved false/true preferences, repeated initialization and registration, suppression/restoration, pooled markers and refreshes, irregular polygons and boundaries, overlapping and adjacent areas, tooltip ownership/cleanup, map visibility and native exploration switches, discoveries, unrelated pin sets, incompatible dependencies and changed contracts. Menu fixtures cover native-row placement, duplicate-heading cleanup, measured row heights, other extension controls, repeated layouts and scrolling. Packaging checks cover required interface/dependency/SavedVariables metadata, a strict runtime allowlist, version stamping, tag classification, ZIP layout and publishing preflight/receipts.
 
@@ -69,6 +76,11 @@ lua tests/run.lua
 
 Without that environment variable, the optional tests report a skip. Use only a
 trusted source directory: this test executes the supplied Lua file.
+
+Native tests use the external source's `OpenMap.toc` version. For downloaded
+reference modules without a manifest, also set `OPENMAP_TEST_VERSION` to the
+audited version, for example `v0.8.19`. If a manifest is present, an explicit
+version must match it.
 
 On **2026-12-11**, all **3 native-source smoke cases passed** against the installed
 Forever OpenMap **v0.8.18** using Lupa's **Lua 5.1** runtime. They verified native
@@ -116,6 +128,36 @@ Every specific row below remains **pending** until someone records that check in
 Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+For the revised **minimum-version policy** on **2026-12-15**, **125 Lua cases
+passed against each of v0.8.18 and installed v0.8.19**, and all **11 Lua files**
+compiled. New fixtures accept later patch/minor/major release numbers with the
+compatible public API, including additive API version 8, while rejecting older,
+malformed or prerelease versions and old/invalid or incompatible API versions.
+Existing capability, rendering, menu, persistence and fallback checks remain.
+Manifest/ZIP validation and `git diff --check` passed; the earlier 31 Python
+packaging cases passed before this runtime-only policy revision.
+
+The development ZIP SHA-256 is
+`77c88f039f5acf2f760667d78a409fca96dc24980c432937837da3b7ba819c5e`.
+Both updated runtime files were installed and hash-verified after backup under
+`.research/install-backups/minimum-openmap-version-20261215T094112Z/`.
+Client confirmation remains pending after `/reload`; published archives are unchanged.
+
+For the unreleased **OpenMap v0.8.19 compatibility fix** on **2026-12-15**,
+**123 Lua cases passed against each audited native source**: the installed
+v0.8.19 and pinned v0.8.18 reference. **31 Python cases**, compilation of all
+**11 Lua files**, syntax checks for **7 Bash workflow blocks**, manifest/ZIP
+validation and `git diff --check` passed. Tests cover the shared version check,
+unchanged saved preferences, area hover/shading, both menu sliders and refusal
+of unaudited versions. Native smoke tests now use the actual source version.
+
+The six-file development ZIP SHA-256 is
+`f8e666a5d08abf4f702778bedd58d20071279e649a038f9a52811f91cc78c475`.
+Installed `OpenMapAdapter.lua` and `OpenMapMenu.lua` were backed up under
+`.research/install-backups/openmap-0819-20261215T093625Z/`, updated and
+hash-verified against the workspace. Client confirmation after `/reload` remains
+pending. No new release was published for this local compatibility fix.
 
 For stable **0.2.1** on **2026-12-12**, source
 `550db94f63760e9344e56f67f86a62bf33da07aa` passed the checks above and was

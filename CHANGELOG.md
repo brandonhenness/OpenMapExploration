@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-12-15
+
+- Restore compatibility with **OpenMap v0.8.19**. The previous exact-version checks disabled the companion after OpenMap updated, although its exploration and menu integration contracts remain compatible.
+- Replace the exact-version allowlist with a shared minimum of **OpenMap v0.8.18+** for stable releases, requiring API major 1 and API version 7 or newer. Keep the existing feature and structure checks so compatible updates continue working and incompatible integrations retain native behavior.
+- Test against pinned v0.8.18 and v0.8.19 sources using their actual versions, and cover newer version numbers without changing saved settings.
+
 ## 0.2.1 — 2026-12-12
 
 - Add a saved **Area shading opacity** slider directly below **Shade unexplored areas**, using the same native style as OpenMap's other sliders. Adjust the fill immediately from 0–100% in 1% steps, independently of border opacity; the account-wide default is 16%.

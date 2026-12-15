@@ -1,4 +1,4 @@
--- A private, v0.8.18-only layout bridge. Public toggles stay registered so
+-- A private layout bridge with runtime contract checks. Public toggles stay registered so
 -- OpenMap owns their checkboxes, saved favorite ids, clicks and appearance.
 local _, ns = ...
 local Menu = {}
@@ -283,7 +283,7 @@ end
 
 function Menu.Install(adapter)
     if adapter.menuInstalled then return true end
-    if not adapter.installed or adapter.failed or adapter.upstream.version ~= "v0.8.18"
+    if not adapter.installed or adapter.failed or not ns.Adapter.SupportsVersion(adapter.upstream.version)
         or type(hooksecurefunc) ~= "function" or type(adapter.mod.SetupPanel) ~= "function" then
         return false, "Native menu layout bridge is unavailable"
     end

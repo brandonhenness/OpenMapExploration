@@ -12,6 +12,7 @@ return function(test, equal)
     local first = assert(text:find("Fill = function()", 1, true), "Native Fill contract missing")
     local last = assert(text:find("\nend\n\n-- the menu stays", first, true), "Native Fill boundary missing")
     local fillSource = text:sub(first, last + 3)
+    local sourceVersion = assert(loadfile("tests/native_version.lua"))()(source)
 
     local function fixture(options)
         options = options or {}
@@ -181,11 +182,14 @@ return function(test, equal)
         setfenv(chunk, env)
         chunk()
         local ns = {}
+        local adapterModule = assert(loadfile("OpenMapAdapter.lua"))
+        setfenv(adapterModule, env)
+        adapterModule("OpenMapExploration", ns)
         local module = assert(loadfile("OpenMapMenu.lua"))
         setfenv(module, env)
         module("OpenMapExploration", ns)
         local adapter = { installed = true, failed = false, mod = env.mod,
-            upstream = { Client = "Forever", version = "v0.8.18", L = setmetatable({}, { __index = function(_, key) return key end }) } }
+            upstream = { Client = "Forever", version = sourceVersion, L = setmetatable({}, { __index = function(_, key) return key end }) } }
         env.opacity, env.shadeOpacity, env.enabled = 0.4, 0.16, true
         adapter.getEnabled = function() return env.enabled end
         adapter.getShading = function() return env.shade end

@@ -154,7 +154,7 @@ return function(test, equal)
             scroll:SetVerticalScroll(options.scroll or 0)
         end
         local mod = { db = { explore = true }, SetupPanel = function() _G.OpenMapMenu = menu nativeFill() end }
-        local adapter = { installed = true, upstream = { version = "v0.8.18",
+        local adapter = { installed = true, upstream = { version = options.version or "v0.8.18",
             L = setmetatable({}, { __index = function(_, key)
                 if options.localized and key == "Unexplored areas" then return "Unerforschte Gebiete" end
                 return key
@@ -176,11 +176,13 @@ return function(test, equal)
             if adapter.refreshShadeOpacitySlider then adapter.refreshShadeOpacitySlider() end
         end
         local ns = {}
+        assert(loadfile("OpenMapAdapter.lua"))("OpenMapExploration", ns)
         assert(loadfile("OpenMapMenu.lua"))("OpenMapExploration", ns)
         _G.OpenMapMenu = nil
         if options.preexisting then mod.SetupPanel() end
         local installed, reason = ns.Menu.Install(adapter)
-        equal(installed, true, reason)
+        state.installed, state.installReason = installed, reason
+        equal(installed, not options.rejected, reason)
         if not options.preexisting then mod.SetupPanel() end
         local ok, message = pcall(callback, state, ns)
         _G.OpenMapMenu, _G.hooksecurefunc, _G.CreateFrame, _G.MinimalSliderWithSteppersMixin = oldMenu, oldHook, oldCreate, oldMixin
@@ -190,6 +192,34 @@ return function(test, equal)
         local _, _, _, x, y = object:GetPoint(1)
         return x, y
     end
+    test("menu keeps both native opacity sliders on supported and newer stable versions", function()
+        for _, version in ipairs({ "v0.8.18", "v0.8.19", "v0.8.20", "v0.9.0", "v1.0.0", "0.8.20" }) do
+            withMenu(function(s)
+                equal(s.installed, true)
+                equal(s.adapter.menuReason, nil)
+                equal(select(2, xy(s.byID["ext.OpenMapExploration.shadeAreas"])), -67)
+                equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -139)
+                equal(s.adapter.opacitySlider.minimal.rightLabel, "40%")
+                equal(s.adapter.shadeOpacitySlider.minimal.rightLabel, "16%")
+                s.adapter.opacitySlider.minimal:Step(1)
+                equal(s.opacity, 0.41)
+                equal(s.shadeOpacity, 0.16)
+            end, { version = version, modern = true })
+        end
+    end)
+    test("menu rejects old and invalid versions before installing hooks or sliders", function()
+        for _, version in ipairs({ "v0.8.17", "v0.7.99", "v0.8.20-beta.1", "v0.8", "unknown", "" }) do
+            withMenu(function(s)
+                equal(s.installed, false)
+                equal(s.installReason, "Native menu layout bridge is unavailable")
+                equal(s.adapter.menuInstalled, nil)
+                equal(s.adapter.opacitySlider, nil)
+                equal(s.adapter.shadeOpacitySlider, nil)
+                equal(select(2, xy(s.byID["ext.OpenMapExploration.hideMarkers"])), -23)
+                equal(s.ownHead:IsShown(), true)
+            end, { version = version, rejected = true })
+        end
+    end)
     test("menu places shading directly after exploration followed by marker hiding", function()
         withMenu(function(s)
             local x, y = xy(s.byID["ext.OpenMapExploration.hideMarkers"])

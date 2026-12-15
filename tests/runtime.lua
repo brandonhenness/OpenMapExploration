@@ -1029,12 +1029,60 @@ return function(test, equal)
         end, { missing = true })
     end)
 
-    test("unknown OpenMap version leaves native markers intact", function()
+    test("audited OpenMap v0.8.19 preserves area hover, shading and saved preferences", function()
         withRuntime(function(state)
-            local pin = state:Build({ square })
-            equal(pin:IsShown(), true)
+            local adapter = state.ns.adapter
+            equal(adapter.installed, true)
+            equal(state.ns.compatibilityReason, nil)
+            local pin, set = state:Build({ square })
+            equal(pin:GetAlpha(), 0)
+            equal(pin:IsMouseEnabled(), false)
+            equal(state.tooltip:IsShown(), true)
+            color(set.lines, 1, 0.82, 0.25, 0.9)
+            local fill = adapter.shading.records[adapter.hover]
+            equal(fill.textures[1].color[4], 0.5)
+            state.cursorX, state.cursorY = 0.8, 0.8
+            state:Tick()
+            color(set.lines, 0.65, 0.65, 0.65, 0.27)
+            equal(fill.textures[1].color[4], 0.4)
+            equal(OpenMapExplorationDB.outlineOpacity, 0.27)
+            equal(OpenMapExplorationDB.shadeOpacity, 0.4)
+            state.toggle.set(false)
+            equal(pin:GetAlpha(), 1)
             equal(pin:IsMouseEnabled(), true)
-        end, { version = "v9.0.0" })
+            color(set.lines, 1, 0.82, 0.25, 0.55)
+        end, { version = "v0.8.19", saved = { shadeAreas = true, outlineOpacity = 0.27, shadeOpacity = 0.4 } })
+    end)
+
+    test("newer OpenMap releases and additive API versions keep area features enabled", function()
+        for _, version in ipairs({ "v0.8.20", "v0.8.100", "v0.9.0", "v1.0.0", "v9.0.0", "0.8.20" }) do
+            withRuntime(function(state)
+                local adapter = state.ns.adapter
+                equal(adapter.installed, true)
+                equal(state.ns.compatibilityReason, nil)
+                local pin, set = state:Build({ square })
+                equal(pin:GetAlpha(), 0)
+                equal(pin:IsMouseEnabled(), false)
+                equal(state.tooltip:IsShown(), true)
+                equal(adapter.shading.records[adapter.hover].textures[1].color[4], 0.2)
+                color(set.lines, 1, 0.82, 0.25, 0.9)
+                equal(state.mod:Options().openMapExplorationOutlineOpacity.get(), 0.4)
+            end, { version = version, saved = { shadeAreas = true },
+                mutate = function(state) state.api.version = 8 end })
+        end
+    end)
+
+    test("old or malformed OpenMap versions leave native markers intact", function()
+        for _, version in ipairs({ "v0.8.17", "v0.7.99", "v0.8.19-dev", "v0.8", "unknown" }) do
+            withRuntime(function(state)
+                local pin = state:Build({ square })
+                equal(pin:GetAlpha(), 1)
+                equal(pin:IsShown(), true)
+                equal(pin:IsMouseEnabled(), true)
+                equal(state.ns.adapter.installed, nil)
+                equal(type(state.ns.compatibilityReason), "string")
+            end, { version = version })
+        end
     end)
 
     test("unknown public API major refuses private integration", function()
@@ -1043,6 +1091,19 @@ return function(test, equal)
             equal(pin:GetAlpha(), 1)
             equal(pin:IsMouseEnabled(), true)
         end, { mutate = function(state) state.api.major = 2 end })
+    end)
+
+    test("old or invalid public API versions refuse private integration", function()
+        for _, entry in ipairs({ {}, { 6 }, { "8" }, { false }, { 0 / 0 }, { math.huge }, { -math.huge } }) do
+            withRuntime(function(state)
+                local pin = state:Build({ square })
+                equal(pin:GetAlpha(), 1)
+                equal(pin:IsMouseEnabled(), true)
+                equal(state.ns.adapter.installed, nil)
+                equal(state.ns.adapter.failed, false)
+                equal(type(state.ns.compatibilityReason), "string")
+            end, { mutate = function(state) state.api.version = entry[1] end })
+        end
     end)
 
     test("throwing callback installation leaves native builds functional", function()

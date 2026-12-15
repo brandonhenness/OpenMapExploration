@@ -17,7 +17,7 @@ Explore the outlined area, without another yellow dot on the map.
 
 ## Required addon
 
-Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.2.1** supports **OpenMap v0.8.18** and Forever interface **16001**. Other OpenMap releases retain their original exploration behavior until compatibility has been reviewed.
+Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.2.2** supports stable **OpenMap v0.8.18+** on Forever interface **16001**, requiring API major 1, API version 7 or newer, and the integration features used by this companion. The v0.8.18 and v0.8.19 sources have been inspected and tested. Newer stable versions are no longer disabled just because their version number changes; incompatible integrations retain native OpenMap behavior.
 
 ## How to use
 

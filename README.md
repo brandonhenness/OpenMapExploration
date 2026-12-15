@@ -4,7 +4,9 @@
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
 
-**Version:** **[0.2.1](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1)** is published for Forever interface `16001` and **OpenMap v0.8.18**. The same ZIP was accepted by CurseForge as **Release file 10266387** for **1.60.1**, confirmed by the [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json). GitHub and CurseForge CDN downloads match byte-for-byte; the new file's public listing and moderation status remain unverified.
+**Version:** **0.2.2** is prepared for Forever interface `16001` and stable **OpenMap v0.8.18+** with a compatible API. Publication is pending. The previous **[0.2.1](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.1)** release was accepted by CurseForge as **Release file 10266387** for **1.60.1**, confirmed by its [durable upload receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.1/curseforge-upload-receipt.json). Its GitHub and CurseForge CDN downloads match byte-for-byte; its public listing and moderation status remain unverified.
+
+Version **0.2.2** restores compatibility with **OpenMap v0.8.19** and accepts **v0.8.18 and newer stable releases**, requiring API major 1, API version 7 or newer, and the features used by this companion. Published companion **0.2.1** accepts only v0.8.18; its exact-version check disables it after the OpenMap update. The fix removes that patch-version lock and preserves existing preferences and behavior.
 
 Version 0.2.0 adds quieter gray boundaries at 40% opacity by default, a native-style **Area border opacity** slider, gold hover highlighting and optional translucent polygon shading. The user confirmed the earlier addon and opacity adjustment in limited client checks; the new fill and final menu arrangement still need the [manual client checks](docs/testing.md).
 
@@ -21,7 +23,7 @@ Version 0.2.1 adds a separate **Area shading opacity** slider, defaulting to 16%
 
 ## Install and use
 
-1. Install the Forever build of **OpenMap v0.8.18** separately.
+1. Install the Forever build of **OpenMap v0.8.18 or a newer stable release** separately, with a compatible API.
 2. Download the Forever ZIP from [GitHub Releases](https://github.com/brandonhenness/OpenMapExploration/releases), then extract it into `_forever_/Interface/AddOns/`. The manifest must be at `OpenMapExploration/OpenMapExploration.toc`.
 3. Restart the client and enable **OpenMap Exploration** at character selection.
 4. In OpenMap's menu, open **Look > Unexplored areas** and enable OpenMap's **Show places to explore**.
@@ -34,7 +36,7 @@ All four settings are also added beside **Show places to explore** in OpenMap's 
 
 ## Compatibility and limitations
 
-The installed Forever **v0.8.18** source was inspected against the current upstream source. The companion uses the public cursor, visibility and menu APIs plus version-checked adapters for exploration paths, marker pooling, menu placement and the native options table. Unsupported OpenMap releases keep their original exploration behavior. See the [verified integration contract](docs/openmap-integration.md).
+Forever **v0.8.18 and v0.8.19** sources have been inspected and tested. Version **0.2.2** accepts newer stable versions when API major 1, API version 7+, and the required features remain compatible. The companion checks the exploration paths, marker pooling, menu placement and native options it uses; incompatible integrations fall back to native OpenMap behavior. A newer version number alone no longer disables it. See the [integration contract](docs/openmap-integration.md) for the tested versions and checks.
 
 **Settings placement:** OpenMap's current `RegisterMenuToggle` API creates an additional heading even when its section text matches a native heading. On the audited release, the companion places **Shade unexplored areas** directly beneath **Show places to explore**, followed by **Area shading opacity**, **Hide exploration markers** and **Area border opacity**, removes empty duplicate headings, and updates the content scroll range. Both sliders use the client's native control and matching OpenMap icons, fonts, spacing and gold percentages, with a standard WoW fallback when the template is unavailable. Their placement uses checked private menu contracts because the public menu API supports toggles only; if those contracts do not match, the ordinary separate-section checkbox layout remains and opacity can still be changed in native options. Registering a menu toggle also does not add native options automatically; that integration is handled separately. The public menu API does not expose a description for its checkbox. The full description appears in native options.
 

@@ -13,11 +13,41 @@ Inspected on 2026-12-11:
   `Map/Panel.lua`, `Map/WorldMap.lua` and `Data/Forever/Explore.lua` were byte
   identical to this source checkout.
 
+Re-audited on **2026-12-15** for the installed Forever **v0.8.19**, interface
+**16001**, and [its source](https://github.com/openmap-world/openmap/tree/bd241ab0569f8c37ac732295188cbb5a3e70d43f)
+at commit `bd241ab0569f8c37ac732295188cbb5a3e70d43f`. API major/version remain
+**1/7**. Normalized `API.lua`, `Core.lua`, `Map/Explore.lua`, `Map/Stitch.lua`
+and `Data/Forever/Explore.lua` are identical to v0.8.18. `Map/Panel.lua` adds
+the unrelated `widenForLog` row; native menu layout, sliders, anchors and extension
+registration contracts are unchanged. `Map/WorldMap.lua` changes city selection
+and zero-size zoom initialization without changing the contracts used here.
+
+The reported break was the companion's exact v0.8.18 check in both adapters.
+Version **0.2.2** uses one `Adapter.SupportsVersion` minimum-version check
+for **stable OpenMap v0.8.18+**, with an optional leading `v`. It accepts newer
+patch, minor and major release numbers when the public API remains at major
+**1**, its additive version is **7 or newer**, and all required features and
+structures remain available. Malformed versions, prereleases and releases older
+than v0.8.18 are rejected. OpenMap's [API documentation](https://github.com/openmap-world/openmap/blob/v0.8.19/docs/api.md)
+states that API version increases add functionality, while breaking changes
+require a new API major. The companion therefore checks the API version as a
+minimum rather than requiring exactly version 7.
+
+The v0.8.18 and v0.8.19 releases above are the sources actually audited and
+tested. Accepting a newer version number does not establish that its private
+internals have been audited; existing feature, structure and runtime checks
+remain in place, with native behavior retained if integration fails.
+CI and release validation continue to exercise both pinned native exploration/menu sources.
+Native smoke fixtures read the source's manifest, or require
+`OPENMAP_TEST_VERSION` for the downloaded modules; a manifest/version mismatch
+fails instead of silently testing the new source under an old version label.
+
 This is source and offline compatibility validation, **not an in-game test**.
 Retail's manifest/data are different and are not a supported target. The companion
-accepts only the audited OpenMap version and validates the required contracts;
-an unknown release retains its normal exploration behavior. New OpenMap versions
-need an explicit source audit and compatibility update.
+requires the Forever client and validates the contracts it uses. A newer stable
+OpenMap release no longer requires an allowlist update solely because its version
+number changed; a changed API major or incompatible internal contract still
+requires review and a compatibility fix.
 
 The optional `tests/upstream.lua` smoke test also executed the installed,
 unmodified `Map/Explore.lua` with fictional data through Lua 5.1. All three cases
@@ -59,8 +89,9 @@ It updates checklist/content height, scrollbar range and clamped scroll position
 It does not replace OpenMap's row builders, change its saved menu preferences,
 install global iteration hooks, or modify OpenMap's files. If required menu
 identities or geometry fail validation, the adapter leaves the ordinary separate
-section as the fallback. This private compatibility dependency must be re-audited
-alongside exploration internals for a new OpenMap version.
+section as the fallback. These private menu and exploration contracts still need
+review when upstream changes them; the minimum-version policy does not make them
+part of OpenMap's public compatibility guarantee.
 
 The public spec also has no description field or slider registration, and does
 **not** register a native options-panel entry. The companion wraps the exported
