@@ -7,6 +7,8 @@
 - Isolate optional native options, menu registration/refresh and options-notification failures from map rendering. Preserve saved preferences and existing geometry, mouse and rollback checks.
 - Add the actual pinned v0.8.19.1 exploration/menu source to CI and release validation alongside v0.8.18 and v0.8.19.
 
+Published [v0.2.3 on GitHub](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.3) and uploaded the identical ZIP to CurseForge as **Release file 10375709** for Forever **1.60.1**. The [receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.3/curseforge-upload-receipt.json) confirms acceptance; both downloaded archives and all six source members were verified. Hosted checks passed **129 Lua cases per tested OpenMap version and 31 Python cases**. Public listing and moderation remain unverified.
+
 ## 0.2.2 — 2026-12-15
 
 - Restore compatibility with **OpenMap v0.8.19**. The previous exact-version checks disabled the companion after OpenMap updated, although its exploration and menu integration contracts remain compatible.

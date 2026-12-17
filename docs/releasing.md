@@ -1,5 +1,30 @@
 # Releases
 
+Stable **[0.2.3](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.3)**
+is published from source `ab7687a077af87e329f29730f2f13f6fd3a55b75`. It restores
+OpenMap v0.8.19.1 compatibility by checking the API and required features instead
+of the release label, and isolates optional settings failures from map rendering.
+The [release workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/50007471438)
+completed validation and publication, confirming CurseForge **Release file
+10375709** for Forever **1.60.1**. Its [durable receipt](https://github.com/brandonhenness/OpenMapExploration/releases/download/v0.2.3/curseforge-upload-receipt.json)
+confirms upload acceptance; public listing and moderation remain unverified.
+
+Authenticated [preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/50007034069),
+[branch CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/50007218127)
+and release validation passed. Checks passed **129 Lua cases against each of
+OpenMap v0.8.18, v0.8.19 and v0.8.19.1**, **31 Python cases**, compilation of
+all **11 Lua files**, and syntax checks for **7 Bash workflow blocks**. Client
+confirmation remains pending.
+
+The official six-file ZIP is **27,772 bytes**, SHA-256
+`d365795dee9114e99fcd9c38fbe6908f18c16302908e4b21d4a45f0f21be7974`.
+GitHub and HTTP-200 CurseForge CDN downloads match byte-for-byte; every member
+matches tagged source. All six official files were installed and byte-verified
+after checking the prior-file backup. See the [0.2.3 ledger](releases/0.2.3.json).
+The updated project description is prepared locally; its live update remains pending.
+
+## Previous 0.2.2 distribution record
+
 Stable **[0.2.2](https://github.com/brandonhenness/OpenMapExploration/releases/tag/v0.2.2)**
 is published from source `f4de39a3a1d651bffbbe188dbb3de525f4ce3659`. It restores
 OpenMap v0.8.19 compatibility and accepts stable v0.8.18+ with the compatible
@@ -218,15 +243,15 @@ in both `.pkgmeta` and upload metadata.
 
 For a later release, choose an unused semantic version, update its manifest and
 changelog, record the actual extent of client testing, validate, commit, then tag
-that exact reviewed source. For example, when preparing **0.2.3**:
+that exact reviewed source. For example, when preparing **0.2.4**:
 
 ```powershell
 python tools/package.py
 lua5.1 tests/run.lua
 python -m unittest discover -s tests -p 'test_*.py' -v
-python tools/package.py --version v0.2.3 --output dist/OpenMapExploration-v0.2.3-forever.zip
-git tag -a v0.2.3 -m 'OpenMap Exploration 0.2.3'
-git push origin v0.2.3
+python tools/package.py --version v0.2.4 --output dist/OpenMapExploration-v0.2.4-forever.zip
+git tag -a v0.2.4 -m 'OpenMap Exploration 0.2.4'
+git push origin v0.2.4
 ```
 
 Published **v0.1.0** is immutable: do not retag it or overwrite its distributed ZIP. Do not move any existing tag or replace an already distributed ZIP. Lua executable

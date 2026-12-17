@@ -2,10 +2,14 @@
 
 ## Current status
 
+Stable **0.2.3** is published and its official package is installed locally.
+Its release-label-independent checks and optional settings isolation passed the
+automated checks below. Fresh client confirmation after `/reload` remains pending.
+
 On **2026-12-16**, installed **OpenMap v0.8.19.1** exposed another release-label
 failure: companion 0.2.2's parser accepted only three numeric components. The
 hotfix's API and exploration/menu integration sources are unchanged from
-v0.8.19. The unreleased fix ignores OpenMap's release label and checks the
+v0.8.19. Release **0.2.3** ignores OpenMap's release label and checks the
 Forever client, API major 1/version 7+, and required exploration features instead.
 It also isolates optional menu and native-options failures from map rendering.
 Fresh client confirmation after `/reload` remains pending.
@@ -41,13 +45,16 @@ transparent. Both opacity sliders use the same native control style.
 
 ## Automated checks
 
-The unreleased **capability-based compatibility fix** passed **129 Lua cases
+Stable **0.2.3** passed **129 Lua cases
 against each of v0.8.18, v0.8.19 and installed v0.8.19.1**, **31 Python cases**,
 compilation of all **11 Lua files**, syntax checks for **7 Bash workflow blocks**,
 and manifest/ZIP validation. Regression cases cover four-part hotfix labels,
 other or missing release metadata, retained API/feature validation and optional
-settings failures. These are offline checks; they do not complete the manual
-client matrix.
+settings failures. Authenticated
+[preflight](https://github.com/brandonhenness/OpenMapExploration/actions/runs/50007034069),
+[hosted CI](https://github.com/brandonhenness/OpenMapExploration/actions/runs/50007218127)
+and the [release workflow](https://github.com/brandonhenness/OpenMapExploration/actions/runs/50007471438)
+all succeeded. These checks do not complete the manual client matrix.
 
 Stable **0.2.2** passed **125 Lua cases against each of OpenMap v0.8.18 and
 v0.8.19**, **31 Python cases**, compilation of **11 Lua files**, syntax checks
@@ -121,7 +128,7 @@ Every specific row below remains **pending** until someone records that check in
 | Check | Procedure and expected result | Status |
 | --- | --- | --- |
 | Defaults and settings location | On fresh companion SavedVariables, enable native Show places to explore. The existing Unexplored areas section shows Shade unexplored areas unchecked directly below it, Area shading opacity at 16%, Hide exploration markers checked, then Area border opacity at 40%. Verify there is no empty duplicate heading, and check all four native options entries. | Pending |
-| Hotfix updates | With the development fix and OpenMap v0.8.19.1, reload with saved marker, shading and opacity preferences. Map features and available settings continue working; the four-part release label does not disable the companion. Confirm saved values are retained. | Pending |
+| Hotfix updates | With companion 0.2.3 and OpenMap v0.8.19.1, reload with saved marker, shading and opacity preferences. Map features and available settings continue working; the four-part release label does not disable the companion. Confirm saved values are retained. | Pending |
 | Optional settings failures | In a separate fixture/test installation, remove the native options factory or make menu registration, refresh or options notifications throw. Existing map rendering, area hover and saved preferences remain functional; available settings paths remain usable without repeated errors. | Pending |
 | Opacity slider | Drag Area border opacity from 0% through intermediate values to 100% in both the menu and native options. Idle borders update immediately, the displayed percentages stay synchronized, and hover highlights remain at 90%. Turn either exploration setting off and verify the slider disables. | Pending |
 | Shading opacity slider | Enable shading and drag Area shading opacity from 0% through intermediate values to 100% in the menu and native options. Fill changes immediately while border opacity stays unchanged. Hover remains transparent at 0%, becomes slightly stronger gold at intermediate values, and never exceeds 100%. Turn shading or native exploration off and verify only the relevant slider disables; marker hiding does not disable shading opacity. | Pending |
@@ -154,6 +161,19 @@ Every specific row below remains **pending** until someone records that check in
 Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+Stable **0.2.3** was published on **2026-12-17** at `2026-12-17T08:11:23Z`
+from source `ab7687a077af87e329f29730f2f13f6fd3a55b75`. GitHub Release
+**486026527** is regular and published; CurseForge accepted **Release file
+10375709** for Forever **1.60.1**. Both validation and publication jobs passed,
+and the release body matches `docs/release-notes-0.2.3.md`.
+Verification at `2026-12-17T08:12:17.812288+00:00` confirmed matching GitHub and
+HTTP-200 CurseForge CDN bytes, all **six members** matching source: **27,772 bytes**,
+SHA-256 `d365795dee9114e99fcd9c38fbe6908f18c16302908e4b21d4a45f0f21be7974`.
+All six official files were installed and byte-verified after checking the backup
+under `.research/install-backups/release-0.2.3-20261217T080800Z/`. Public listing,
+moderation and fresh client checks remain unverified; the updated project
+description is prepared locally only. See the [0.2.3 ledger](releases/0.2.3.json).
 
 For the unreleased **capability-based compatibility fix** on **2026-12-16**,
 **129 Lua cases passed against each native v0.8.18, v0.8.19 and installed
