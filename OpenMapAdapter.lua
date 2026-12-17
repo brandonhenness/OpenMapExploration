@@ -1,5 +1,5 @@
--- OpenMap v0.8.18+ / Forever only. See docs/openmap-integration.md before extending
--- this compatibility contract. No OpenMap data or rendering code is copied here.
+-- Forever OpenMap: check API and rendering capabilities rather than release labels.
+-- See docs/openmap-integration.md for the contract. No upstream code or data is copied.
 local _, ns = ...
 local Adapter = {}
 ns.Adapter = Adapter
@@ -11,14 +11,6 @@ Adapter.DEFAULT_SHADE_OPACITY = 0.16
 local function finite(n)
     return type(n) == "number" and not (issecretvalue and issecretvalue(n))
         and n == n and n ~= math.huge and n ~= -math.huge
-end
-
-function Adapter.SupportsVersion(version)
-    if type(version) ~= "string" then return false end
-    local major, minor, patch = version:match("^v?(%d+)%.(%d+)%.(%d+)$")
-    major, minor, patch = tonumber(major), tonumber(minor), tonumber(patch)
-    if not finite(major) or not finite(minor) or not finite(patch) then return false end
-    return major > 0 or minor > 8 or (minor == 8 and patch >= 18)
 end
 
 -- Even/odd across all loops preserves islands AND holes. Points on an edge count
@@ -309,9 +301,9 @@ function Adapter:Install(getEnabled, getOpacity, getShading, getShadeOpacity)
     if self.installed then return not self.failed, self.reason end
     local api, upstream = self.api, self.upstream
     if type(api) ~= "table" or api.major ~= 1 or not finite(api.version) or api.version < 7 or type(upstream) ~= "table"
-        or upstream.Client ~= "Forever" or not Adapter.SupportsVersion(upstream.version) or type(upstream.L) ~= "table"
-        or type(upstream.GetModule) ~= "function" then return false, "Requires Forever OpenMap v0.8.18+ (API major 1, version 7+)" end
-    for _, key in ipairs({ "CursorPosition", "Showing", "RegisterCallback", "RegisterMenuToggle", "RefreshMenuToggles" }) do
+        or upstream.Client ~= "Forever" or type(upstream.L) ~= "table"
+        or type(upstream.GetModule) ~= "function" then return false, "Requires Forever OpenMap with API major 1, version 7+" end
+    for _, key in ipairs({ "CursorPosition", "Showing", "RegisterCallback" }) do
         if type(api[key]) ~= "function" then return false, "Missing public API: " .. key end
     end
     local S, mod = upstream.MapStitch, upstream:GetModule("worldmap")
@@ -322,7 +314,7 @@ function Adapter:Install(getEnabled, getOpacity, getShading, getShadeOpacity)
     for _, key in ipairs({ "PinSet", "GetPinSet", "AddPath", "AddPin", "ClearPinSet" }) do
         if type(S[key]) ~= "function" then return false, "Missing stitch contract: " .. key end
     end
-    for _, key in ipairs({ "RefreshExplore", "Options", "IsPainting", "IsSketching", "PinMode", "OwnCanvas" }) do
+    for _, key in ipairs({ "RefreshExplore", "IsPainting", "IsSketching", "PinMode", "OwnCanvas" }) do
         if type(mod[key]) ~= "function" then return false, "Missing worldmap contract: " .. key end
     end
     if not GameTooltip or type(GameTooltip.IsOwned) ~= "function" or type(IsMouseButtonDown) ~= "function"

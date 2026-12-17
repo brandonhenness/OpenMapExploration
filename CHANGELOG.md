@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 — 2026-12-17
+
+- Restore compatibility with **OpenMap v0.8.19.1**. The 0.2.2 minimum-version parser only accepted three-part release numbers and rejected this four-part hotfix despite unchanged integration code.
+- Remove OpenMap release-label checks entirely. Require the Forever client, compatible public API and the actual integration features and structures instead, so release-number formatting alone cannot disable the companion.
+- Isolate optional native options, menu registration/refresh and options-notification failures from map rendering. Preserve saved preferences and existing geometry, mouse and rollback checks.
+- Add the actual pinned v0.8.19.1 exploration/menu source to CI and release validation alongside v0.8.18 and v0.8.19.
+
 ## 0.2.2 — 2026-12-15
 
 - Restore compatibility with **OpenMap v0.8.19**. The previous exact-version checks disabled the companion after OpenMap updated, although its exploration and menu integration contracts remain compatible.

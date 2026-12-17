@@ -97,12 +97,17 @@ local function opacityRow(state, spec)
         control:SetValue(alpha)
         value:SetText(shown(alpha))
         local on = not adapter.failed and spec.enabled(adapter) and adapter.mod.db and adapter.mod.db.explore
-        if on and adapter.mod.Options then
-            local option = adapter.mod:Options()[spec.option]
-            if option and option.disabled then
+        if on and type(adapter.mod.Options) == "function" then
+            local ok, options = pcall(adapter.mod.Options, adapter.mod)
+            local option = ok and type(options) == "table" and options[spec.option]
+            if type(option) == "table" then
                 local disabled = option.disabled
-                if type(disabled) == "function" then disabled = disabled() end
-                on = not disabled
+                if type(disabled) == "function" then
+                    local valid, result = pcall(disabled)
+                    if valid then on = not result end
+                elseif disabled ~= nil then
+                    on = not disabled
+                end
             end
         end
         control:SetEnabled(on and true or false)
@@ -283,7 +288,7 @@ end
 
 function Menu.Install(adapter)
     if adapter.menuInstalled then return true end
-    if not adapter.installed or adapter.failed or not ns.Adapter.SupportsVersion(adapter.upstream.version)
+    if not adapter.installed or adapter.failed or type(adapter.mod) ~= "table"
         or type(hooksecurefunc) ~= "function" or type(adapter.mod.SetupPanel) ~= "function" then
         return false, "Native menu layout bridge is unavailable"
     end

@@ -17,7 +17,7 @@ Explore the outlined area, without another yellow dot on the map.
 
 ## Required addon
 
-Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.2.2** supports stable **OpenMap v0.8.18+** on Forever interface **16001**, requiring API major 1, API version 7 or newer, and the integration features used by this companion. The v0.8.18 and v0.8.19 sources have been inspected and tested. Newer stable versions are no longer disabled just because their version number changes; incompatible integrations retain native OpenMap behavior.
+Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons/openmap)** separately. Version **0.2.3** supports Forever interface **16001** with OpenMap API major 1, API version 7 or newer, and the required integration features. The v0.8.18, v0.8.19 and v0.8.19.1 sources have been inspected and tested. Compatibility uses those APIs and features rather than parsing the release label, so four-part hotfix numbers no longer disable the companion. Changes to OpenMap's private internals can still require a compatibility fix; required integration failures restore native OpenMap behavior.
 
 ## How to use
 
@@ -29,7 +29,7 @@ Install the **Forever version of [OpenMap](https://www.curseforge.com/wow/addons
 6. **Hide exploration markers** follows and starts enabled. Hover inside an outlined area for the native exploration tooltip and gold highlight.
 7. Adjust **Area border opacity** beneath that checkbox. It defaults to 40% and applies immediately; existing saved values are retained.
 
-All four preferences persist across sessions and characters and are also available in OpenMap's native options. Polygon shading follows exploration visibility and disappears when an area is discovered. OpenMap's **Darken unexplored areas** terrain effect is a separate setting.
+All four preferences persist across sessions and characters and are also available when OpenMap's native options integration is supported. Optional menu or settings failures do not disable otherwise compatible map rendering. Polygon shading follows exploration visibility and disappears when an area is discovered. OpenMap's **Darken unexplored areas** terrain effect is a separate setting.
 
 ## Compatibility and reporting
 

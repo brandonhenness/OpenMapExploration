@@ -36,13 +36,35 @@ function ns.Initialize()
         return
     end
     if not supported then ns.compatibilityReason = reason return end
+    local mod = adapter.mod
+    local function notifyOptions()
+        if type(OpenMap.NotifyOptions) ~= "function" then return end
+        local ok, err = pcall(OpenMap.NotifyOptions)
+        if not ok then adapter.optionsReason = tostring(err) end
+    end
+    local function refreshMenu()
+        if type(OpenMapAPI.RefreshMenuToggles) == "function" then
+            local ok, err = pcall(OpenMapAPI.RefreshMenuToggles)
+            if ok then return end
+            adapter.menuToggleReason = tostring(err)
+        end
+        if type(mod.RefreshPanel) == "function" then
+            local ok, err = pcall(mod.RefreshPanel, mod)
+            if not ok then adapter.menuToggleReason = tostring(err) end
+        end
+    end
+    local function refreshSlider(name)
+        if type(adapter[name]) ~= "function" then return end
+        local ok, err = pcall(adapter[name])
+        if not ok then adapter.menuReason = tostring(err) end
+    end
     local function setOpacity(value)
         value = opacity(value, ns.Adapter.DEFAULT_OPACITY)
         if value == getOpacity() then return end
         OpenMapExplorationDB.outlineOpacity = value
         adapter:Guard(adapter.Sync)
-        if adapter.refreshOpacitySlider then adapter.refreshOpacitySlider() end
-        if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
+        refreshSlider("refreshOpacitySlider")
+        notifyOptions()
     end
     adapter.setOpacity = setOpacity
     local function setShadeOpacity(value)
@@ -50,22 +72,22 @@ function ns.Initialize()
         if value == getShadeOpacity() then return end
         OpenMapExplorationDB.shadeOpacity = value
         adapter:Guard(adapter.Sync)
-        if adapter.refreshShadeOpacitySlider then adapter.refreshShadeOpacitySlider() end
-        if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
+        refreshSlider("refreshShadeOpacitySlider")
+        notifyOptions()
     end
     adapter.setShadeOpacity = setShadeOpacity
     local function set(value)
         OpenMapExplorationDB.hideMarkers = value and true or false
         adapter:Guard(adapter.Sync)
-        OpenMapAPI.RefreshMenuToggles()
-        if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
+        refreshMenu()
+        notifyOptions()
     end
     local function setShading(value)
         if value and (not adapter.mod.db.explore or adapter.shadingFailed) then return end
         OpenMapExplorationDB.shadeAreas = value and true or false
         adapter:Guard(adapter.Sync)
-        OpenMapAPI.RefreshMenuToggles()
-        if OpenMap.NotifyOptions then OpenMap.NotifyOptions() end
+        refreshMenu()
+        notifyOptions()
     end
     local registered, registrationError = pcall(function()
         OpenMapAPI.RegisterMenuToggle(ADDON, {
@@ -78,54 +100,54 @@ function ns.Initialize()
             grey = function() return not getShading() or not adapter.mod.db.explore or adapter.shadingFailed end,
         })
     end)
-    if not registered then
-        adapter:Fail(tostring(registrationError))
-        ns.compatibilityReason = tostring(registrationError)
-        return
-    end
+    if not registered then adapter.menuToggleReason = tostring(registrationError) end
     -- The menu API does not register an AceConfig option or support descriptions.
     -- This exported method is a separately verified internal integration point.
-    local mod, options = adapter.mod, adapter.mod.Options
-    mod.Options = function(...)
-        local result = options(...)
-        if type(result) == "table" and type(result.explore) == "table" then
-            result.openMapExplorationHideMarkers = {
-                type = "toggle", name = LABEL, desc = DESCRIPTION, order = 23.58,
-                get = get, set = function(_, value) set(value) end,
-                disabled = result.explore.disabled,
-            }
-            local nativeDisabled = result.explore.disabled
-            result.openMapExplorationShadeAreas = {
-                type = "toggle", name = SHADE_LABEL, desc = SHADE_DESCRIPTION, order = 23.575,
-                get = getShading, set = function(_, value) setShading(value) end,
-                disabled = function(info)
-                    local disabled = nativeDisabled
-                    if type(disabled) == "function" then disabled = disabled(info) end
-                    return disabled or not adapter.mod.db.explore or adapter.shadingFailed or false
-                end,
-            }
-            result.openMapExplorationShadeOpacity = {
-                type = "range", name = SHADE_OPACITY_LABEL, desc = SHADE_OPACITY_DESCRIPTION, order = 23.577,
-                min = 0, max = 1, step = 0.01, isPercent = true,
-                get = getShadeOpacity, set = function(_, value) setShadeOpacity(value) end,
-                disabled = function(info)
-                    local disabled = nativeDisabled
-                    if type(disabled) == "function" then disabled = disabled(info) end
-                    return disabled or not adapter.mod.db.explore or not getShading() or adapter.shadingFailed or false
-                end,
-            }
-            result.openMapExplorationOutlineOpacity = {
-                type = "range", name = OPACITY_LABEL, desc = OPACITY_DESCRIPTION, order = 23.59,
-                min = 0, max = 1, step = 0.01, isPercent = true,
-                get = getOpacity, set = function(_, value) setOpacity(value) end,
-                disabled = function(info)
-                    local disabled = nativeDisabled
-                    if type(disabled) == "function" then disabled = disabled(info) end
-                    return disabled or not adapter.mod.db.explore or not get()
-                end,
-            }
+    local options = mod.Options
+    if type(options) == "function" then
+        mod.Options = function(...)
+            local result = options(...)
+            if type(result) == "table" and type(result.explore) == "table" then
+                result.openMapExplorationHideMarkers = {
+                    type = "toggle", name = LABEL, desc = DESCRIPTION, order = 23.58,
+                    get = get, set = function(_, value) set(value) end,
+                    disabled = result.explore.disabled,
+                }
+                local nativeDisabled = result.explore.disabled
+                result.openMapExplorationShadeAreas = {
+                    type = "toggle", name = SHADE_LABEL, desc = SHADE_DESCRIPTION, order = 23.575,
+                    get = getShading, set = function(_, value) setShading(value) end,
+                    disabled = function(info)
+                        local disabled = nativeDisabled
+                        if type(disabled) == "function" then disabled = disabled(info) end
+                        return disabled or not adapter.mod.db.explore or adapter.shadingFailed or false
+                    end,
+                }
+                result.openMapExplorationShadeOpacity = {
+                    type = "range", name = SHADE_OPACITY_LABEL, desc = SHADE_OPACITY_DESCRIPTION, order = 23.577,
+                    min = 0, max = 1, step = 0.01, isPercent = true,
+                    get = getShadeOpacity, set = function(_, value) setShadeOpacity(value) end,
+                    disabled = function(info)
+                        local disabled = nativeDisabled
+                        if type(disabled) == "function" then disabled = disabled(info) end
+                        return disabled or not adapter.mod.db.explore or not getShading() or adapter.shadingFailed or false
+                    end,
+                }
+                result.openMapExplorationOutlineOpacity = {
+                    type = "range", name = OPACITY_LABEL, desc = OPACITY_DESCRIPTION, order = 23.59,
+                    min = 0, max = 1, step = 0.01, isPercent = true,
+                    get = getOpacity, set = function(_, value) setOpacity(value) end,
+                    disabled = function(info)
+                        local disabled = nativeDisabled
+                        if type(disabled) == "function" then disabled = disabled(info) end
+                        return disabled or not adapter.mod.db.explore or not get()
+                    end,
+                }
+            end
+            return result
         end
-        return result
+    else
+        adapter.optionsReason = "Native options are unavailable"
     end
     if ns.Menu then
         local menuOK, installed, menuReason = pcall(ns.Menu.Install, adapter)

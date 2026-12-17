@@ -2,6 +2,14 @@
 
 ## Current status
 
+On **2026-12-16**, installed **OpenMap v0.8.19.1** exposed another release-label
+failure: companion 0.2.2's parser accepted only three numeric components. The
+hotfix's API and exploration/menu integration sources are unchanged from
+v0.8.19. The unreleased fix ignores OpenMap's release label and checks the
+Forever client, API major 1/version 7+, and required exploration features instead.
+It also isolates optional menu and native-options failures from map rendering.
+Fresh client confirmation after `/reload` remains pending.
+
 On **2026-12-15**, the installed OpenMap was **v0.8.19**. Its unchanged API and
 exploration contracts were rejected by the companion's exact v0.8.18 checks.
 Release **0.2.2** requires stable OpenMap v0.8.18 or newer,
@@ -33,6 +41,14 @@ transparent. Both opacity sliders use the same native control style.
 
 ## Automated checks
 
+The unreleased **capability-based compatibility fix** passed **129 Lua cases
+against each of v0.8.18, v0.8.19 and installed v0.8.19.1**, **31 Python cases**,
+compilation of all **11 Lua files**, syntax checks for **7 Bash workflow blocks**,
+and manifest/ZIP validation. Regression cases cover four-part hotfix labels,
+other or missing release metadata, retained API/feature validation and optional
+settings failures. These are offline checks; they do not complete the manual
+client matrix.
+
 Stable **0.2.2** passed **125 Lua cases against each of OpenMap v0.8.18 and
 v0.8.19**, **31 Python cases**, compilation of **11 Lua files**, syntax checks
 for **7 Bash workflow blocks**, and manifest/ZIP validation. Authenticated
@@ -61,7 +77,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 python tools/package.py --output dist/OpenMapExploration-dev-forever.zip
 ```
 
-CI additionally runs `luac5.1 -p` on runtime and test Lua files. It fetches only the audited upstream exploration and menu modules at commits `c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee` (v0.8.18) and `bd241ab0569f8c37ac732295188cbb5a3e70d43f` (v0.8.19), verifies their SHA-256 hashes, and runs the Lua suite against each. The Lua harness loads the real companion modules into isolated fixtures for WoW frames, tooltips and the inspected OpenMap contracts. Python release tests use temporary archives and fake HTTP transports; they do not publish files.
+CI additionally runs `luac5.1 -p` on runtime and test Lua files. It fetches only the audited upstream exploration and menu modules at commits `c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee` (v0.8.18), `bd241ab0569f8c37ac732295188cbb5a3e70d43f` (v0.8.19) and `1d70890763aa555546198888dfd4add5400a4cae` (v0.8.19.1), verifies their SHA-256 hashes, and runs the Lua suite against each. The Lua harness loads the real companion modules into isolated fixtures for WoW frames, tooltips and the inspected OpenMap contracts. Python release tests use temporary archives and fake HTTP transports; they do not publish files.
 
 Runtime checks cover default initialization, saved false/true preferences, repeated initialization and registration, suppression/restoration, pooled markers and refreshes, irregular polygons and boundaries, overlapping and adjacent areas, tooltip ownership/cleanup, map visibility and native exploration switches, discoveries, unrelated pin sets, incompatible dependencies and changed contracts. Menu fixtures cover native-row placement, duplicate-heading cleanup, measured row heights, other extension controls, repeated layouts and scrolling. Packaging checks cover required interface/dependency/SavedVariables metadata, a strict runtime allowlist, version stamping, tag classification, ZIP layout and publishing preflight/receipts.
 
@@ -87,7 +103,7 @@ trusted source directory: this test executes the supplied Lua file.
 
 Native tests use the external source's `OpenMap.toc` version. For downloaded
 reference modules without a manifest, also set `OPENMAP_TEST_VERSION` to the
-audited version, for example `v0.8.19`. If a manifest is present, an explicit
+audited version, for example `v0.8.19.1`. If a manifest is present, an explicit
 version must match it.
 
 On **2026-12-11**, all **3 native-source smoke cases passed** against the installed
@@ -105,6 +121,8 @@ Every specific row below remains **pending** until someone records that check in
 | Check | Procedure and expected result | Status |
 | --- | --- | --- |
 | Defaults and settings location | On fresh companion SavedVariables, enable native Show places to explore. The existing Unexplored areas section shows Shade unexplored areas unchecked directly below it, Area shading opacity at 16%, Hide exploration markers checked, then Area border opacity at 40%. Verify there is no empty duplicate heading, and check all four native options entries. | Pending |
+| Hotfix updates | With the development fix and OpenMap v0.8.19.1, reload with saved marker, shading and opacity preferences. Map features and available settings continue working; the four-part release label does not disable the companion. Confirm saved values are retained. | Pending |
+| Optional settings failures | In a separate fixture/test installation, remove the native options factory or make menu registration, refresh or options notifications throw. Existing map rendering, area hover and saved preferences remain functional; available settings paths remain usable without repeated errors. | Pending |
 | Opacity slider | Drag Area border opacity from 0% through intermediate values to 100% in both the menu and native options. Idle borders update immediately, the displayed percentages stay synchronized, and hover highlights remain at 90%. Turn either exploration setting off and verify the slider disables. | Pending |
 | Shading opacity slider | Enable shading and drag Area shading opacity from 0% through intermediate values to 100% in the menu and native options. Fill changes immediately while border opacity stays unchanged. Hover remains transparent at 0%, becomes slightly stronger gold at intermediate values, and never exceeds 100%. Turn shading or native exploration off and verify only the relevant slider disables; marker hiding does not disable shading opacity. | Pending |
 | Slider appearance | Compare both companion opacity sliders with OpenMap's existing sliders: native bronze diamond thumb and stepper arrows, matching icon size, fonts, spacing and gold percentage. Verify arrow clicks adjust by 1%, and check the standard fallback in a client fixture without the native template. | Pending |
@@ -129,13 +147,25 @@ Every specific row below remains **pending** until someone records that check in
 | Map lifecycle | Repeatedly close/open the map in an area and outside it. No retained tooltip, stuck gold highlight, invisible mouse region or duplicate settings entry. | Pending |
 | Sessions and characters | Change marker hiding, both opacities and shading, reload, relog and switch characters. All account-wide preferences persist without changing native preferences. Upgrading the earlier fixed-opacity build starts border opacity at 40%; an explicit saved opacity, including 25%, remains selected. Shading starts off and its opacity starts at 16% without saved preferences. | Pending |
 | Disable/uninstall | Disable the companion and reload; repeat after removing its folder. Ordinary OpenMap dots, tooltips and outline styling return without edits to OpenMap. | Pending |
-| Unsupported dependency | Use a development fixture or separate test installation for missing/incompatible OpenMap or changed line/shading contracts. Native exploration remains usable; failed shading clears its fill without disabling ordinary markers or borders, and no repetitive errors appear. | Pending |
+| Unsupported dependency | Use a development fixture or separate test installation for missing OpenMap, an incompatible public API or changed required exploration/shading contracts. Native exploration remains usable; failed shading clears its fill without disabling ordinary markers or borders, and no repetitive errors appear. Changing only the release label must not cause a failure. | Pending |
 
 ## Development package
 
 Build `dist/OpenMapExploration-dev-forever.zip` using the command above. Extract its `OpenMapExploration/` directory into the Forever AddOns directory beside OpenMap. The package contains only the manifest, four runtime Lua files (`OpenMapShade.lua`, `OpenMapAdapter.lua`, `OpenMapMenu.lua` and `Core.lua`) and license: six files total. Tests, docs, workflows, source references and branding are excluded.
 
 ## Validation record
+
+For the unreleased **capability-based compatibility fix** on **2026-12-16**,
+**129 Lua cases passed against each native v0.8.18, v0.8.19 and installed
+v0.8.19.1 source**. **31 Python cases**, all **11 Lua compilation checks**,
+syntax checks for **7 Bash workflow blocks**, manifest/ZIP validation and
+`git diff --check` passed. The six-file development ZIP SHA-256 is
+`17d3e4a2e232b4e36309ee22516077aa104351b3a41721333a047dab27943b92`.
+Installed `Core.lua`, `OpenMapAdapter.lua` and `OpenMapMenu.lua` were backed up
+under `.research/install-backups/capability-compatibility-20261217T051701Z/`,
+updated and hash-verified against the workspace. Client confirmation remains
+pending after `/reload`; no new release was published for this local fix and
+the 0.2.2 archive remains unchanged.
 
 Stable **0.2.2** was published on **2026-12-15** at `2026-12-15T09:52:03Z`
 from source `f4de39a3a1d651bffbbe188dbb3de525f4ce3659`. GitHub Release

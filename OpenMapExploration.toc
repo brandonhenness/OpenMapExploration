@@ -2,7 +2,7 @@
 ## Title: OpenMap Exploration
 ## Notes: Fade exploration borders, shade unexplored areas, and hover for OpenMap's exploration tooltips.
 ## Author: Brandon Henness
-## Version: 0.2.2
+## Version: 0.2.3
 ## Dependencies: OpenMap
 ## SavedVariables: OpenMapExplorationDB
 ## X-License: GPL-3.0-only

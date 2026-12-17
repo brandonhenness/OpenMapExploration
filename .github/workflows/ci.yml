@@ -28,24 +28,29 @@ jobs:
       - name: Fetch audited native exploration and menu modules
         shell: bash
         run: |
-          mkdir -p .reference/openmap-0818/Map .reference/openmap-0819/Map
+          mkdir -p .reference/openmap-0818/Map .reference/openmap-0819/Map .reference/openmap-08191/Map
           curl --fail --silent --show-error --location --proto '=https' https://raw.githubusercontent.com/openmap-world/openmap/c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee/OpenMap/Map/Explore.lua --output .reference/openmap-0818/Map/Explore.lua
           curl --fail --silent --show-error --location --proto '=https' https://raw.githubusercontent.com/openmap-world/openmap/c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee/OpenMap/Map/Panel.lua --output .reference/openmap-0818/Map/Panel.lua
           curl --fail --silent --show-error --location --proto '=https' https://raw.githubusercontent.com/openmap-world/openmap/bd241ab0569f8c37ac732295188cbb5a3e70d43f/OpenMap/Map/Explore.lua --output .reference/openmap-0819/Map/Explore.lua
           curl --fail --silent --show-error --location --proto '=https' https://raw.githubusercontent.com/openmap-world/openmap/bd241ab0569f8c37ac732295188cbb5a3e70d43f/OpenMap/Map/Panel.lua --output .reference/openmap-0819/Map/Panel.lua
+          curl --fail --silent --show-error --location --proto '=https' https://raw.githubusercontent.com/openmap-world/openmap/1d70890763aa555546198888dfd4add5400a4cae/OpenMap/Map/Explore.lua --output .reference/openmap-08191/Map/Explore.lua
+          curl --fail --silent --show-error --location --proto '=https' https://raw.githubusercontent.com/openmap-world/openmap/1d70890763aa555546198888dfd4add5400a4cae/OpenMap/Map/Panel.lua --output .reference/openmap-08191/Map/Panel.lua
           sha256sum --check <<'HASH'
           ffaf7621ced8e2a1fe79d563244f96ca1ad496ec8cf4769d94d401c068c81076  .reference/openmap-0818/Map/Explore.lua
           f1076f56448757f6bd5395f1b6828dcf751ee7c2e68d454c64cde21aba6ea96d  .reference/openmap-0818/Map/Panel.lua
           ffaf7621ced8e2a1fe79d563244f96ca1ad496ec8cf4769d94d401c068c81076  .reference/openmap-0819/Map/Explore.lua
           3ac7a67f254f90a4addc2028fb7b6aa2107ef8d40b9f6739c949bba16384f2ec  .reference/openmap-0819/Map/Panel.lua
+          ffaf7621ced8e2a1fe79d563244f96ca1ad496ec8cf4769d94d401c068c81076  .reference/openmap-08191/Map/Explore.lua
+          3ac7a67f254f90a4addc2028fb7b6aa2107ef8d40b9f6739c949bba16384f2ec  .reference/openmap-08191/Map/Panel.lua
           HASH
-      - name: Compile Lua and test both audited OpenMap versions
+      - name: Compile Lua and test all audited OpenMap versions
         shell: bash
         run: |
           luac5.1 -p OpenMapShade.lua OpenMapAdapter.lua OpenMapMenu.lua Core.lua
           find tests -name '*.lua' -print0 | xargs -0 -r -n1 luac5.1 -p
           OPENMAP_SOURCE=.reference/openmap-0818 OPENMAP_TEST_VERSION=v0.8.18 lua5.1 tests/run.lua
           OPENMAP_SOURCE=.reference/openmap-0819 OPENMAP_TEST_VERSION=v0.8.19 lua5.1 tests/run.lua
+          OPENMAP_SOURCE=.reference/openmap-08191 OPENMAP_TEST_VERSION=v0.8.19.1 lua5.1 tests/run.lua
       - name: Test packaging and publishing guards
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Build and validate installable ZIP

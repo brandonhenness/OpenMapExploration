@@ -22,32 +22,40 @@ the unrelated `widenForLog` row; native menu layout, sliders, anchors and extens
 registration contracts are unchanged. `Map/WorldMap.lua` changes city selection
 and zero-size zoom initialization without changing the contracts used here.
 
-The reported break was the companion's exact v0.8.18 check in both adapters.
-Version **0.2.2** uses one `Adapter.SupportsVersion` minimum-version check
-for **stable OpenMap v0.8.18+**, with an optional leading `v`. It accepts newer
-patch, minor and major release numbers when the public API remains at major
-**1**, its additive version is **7 or newer**, and all required features and
-structures remain available. Malformed versions, prereleases and releases older
-than v0.8.18 are rejected. OpenMap's [API documentation](https://github.com/openmap-world/openmap/blob/v0.8.19/docs/api.md)
-states that API version increases add functionality, while breaking changes
-require a new API major. The companion therefore checks the API version as a
-minimum rather than requiring exactly version 7.
+The first reported break was the companion's exact v0.8.18 check. Published
+**0.2.2** widened that check to a minimum version, but its parser accepted only
+three numeric components. It therefore rejected the four-part **v0.8.19.1**
+hotfix before examining any actual integration features.
 
-The v0.8.18 and v0.8.19 releases above are the sources actually audited and
-tested. Accepting a newer version number does not establish that its private
-internals have been audited; existing feature, structure and runtime checks
-remain in place, with native behavior retained if integration fails.
-CI and release validation continue to exercise both pinned native exploration/menu sources.
+Re-audited on **2026-12-16** against installed Forever **v0.8.19.1** and
+[source commit `1d70890763aa555546198888dfd4add5400a4cae`](https://github.com/openmap-world/openmap/tree/1d70890763aa555546198888dfd4add5400a4cae).
+Normalized `API.lua`, `Core.lua`, `Map/Explore.lua`, `Map/Stitch.lua`,
+`Map/Panel.lua`, `Map/WorldMap.lua` and `Data/Forever/Explore.lua` are identical
+to v0.8.19. The installed API remains major **1**, version **7**.
+
+Version **0.2.3** removes release-label checks from both adapters. Compatibility
+requires the Forever client, public API major **1** with additive version **7+**,
+and the functions and data structures actually used for exploration. Four-part
+hotfixes, prerelease labels and absent or differently formatted release metadata
+do not decide whether integration can run. OpenMap's
+[API documentation](https://github.com/openmap-world/openmap/blob/v0.8.19/docs/api.md)
+states that API version increases add functionality, while breaking changes
+require a new API major. That API check and the structural/runtime validation
+remain in place; the release label itself is not a compatibility contract.
+
+The v0.8.18, v0.8.19 and v0.8.19.1 sources above are the inspected references.
+This does not establish that future private internals will be compatible.
+CI and release validation exercise all three pinned native exploration/menu
+sources, including the actual four-part hotfix identity.
 Native smoke fixtures read the source's manifest, or require
 `OPENMAP_TEST_VERSION` for the downloaded modules; a manifest/version mismatch
 fails instead of silently testing the new source under an old version label.
 
 This is source and offline compatibility validation, **not an in-game test**.
 Retail's manifest/data are different and are not a supported target. The companion
-requires the Forever client and validates the contracts it uses. A newer stable
-OpenMap release no longer requires an allowlist update solely because its version
-number changed; a changed API major or incompatible internal contract still
-requires review and a compatibility fix.
+requires the Forever client and validates the contracts it uses. A changed API
+major or incompatible required exploration contract still requires review and a
+compatibility fix. Optional settings integration failures are handled separately.
 
 The optional `tests/upstream.lua` smoke test also executed the installed,
 unmodified `Map/Explore.lua` with fictional data through Lua 5.1. All three cases
@@ -90,7 +98,7 @@ It does not replace OpenMap's row builders, change its saved menu preferences,
 install global iteration hooks, or modify OpenMap's files. If required menu
 identities or geometry fail validation, the adapter leaves the ordinary separate
 section as the fallback. These private menu and exploration contracts still need
-review when upstream changes them; the minimum-version policy does not make them
+review when upstream changes them; feature checks do not make them
 part of OpenMap's public compatibility guarantee.
 
 The public spec also has no description field or slider registration, and does
@@ -108,6 +116,14 @@ created. When available, `MinimalSliderWithSteppersTemplate` supplies the same
 bronze diamond thumb and stepper arrows as OpenMap's existing sliders. The row
 matches their icon, fonts, spacing and gold percentage; clients without that
 template use the standard WoW slider fallback.
+
+Version **0.2.3** treats the native options factory, menu-toggle registration
+and refresh, and options notifications as optional UI integrations. Their absence
+or exceptions are contained without disabling otherwise compatible exploration
+rendering. Slider refreshes protect native options lookups
+and disabled callbacks, so a failing options factory does not break the menu.
+Required exploration geometry, ownership, pooling and mouse-focus checks remain
+unchanged; failures there still restore native exploration behavior.
 
 The registered **Shade unexplored areas** checkbox is placed immediately below
 **Show places to explore**, before **Hide exploration markers**, in the same
@@ -235,8 +251,8 @@ These exported internals are **not** promised by `OpenMapAPI`:
 
 Wrappers preserve original calls and returns. The integration records native
 state before suppression, restores it when disabled, and releases records when
-the native set clears. Initialization validates the dependency, API, version and
-required functions before enabling suppression. A contract failure turns off
+the native set clears. Initialization validates the dependency, API major/version
+and required exploration functions before enabling suppression. A required exploration contract failure turns off
 companion behavior and restores the tracked native pins and outline colors, rather than leaving a
 partially modified exploration layer. There is no source-file patch, debug
 upvalue access, replacement exploration database, or frame enumeration by icon
