@@ -1,5 +1,7 @@
 # OpenMap Exploration
 
+<img src="branding/openmap-exploration-logo-v2.png" alt="OpenMap Exploration logo" width="160" />
+
 **Explore the outlined area, without another yellow dot on the map.**
 
 A small, independent companion to [OpenMap](https://www.curseforge.com/wow/addons/openmap) for **World of Warcraft: Forever**. It hides OpenMap's individual exploration markers and lets you hover inside their existing outlines for the same location and achievement-progress tooltip. This makes unexplored places easier to distinguish from friendly players and party members.
